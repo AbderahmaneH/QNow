@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../services/notification_service.dart';
+import '../core/app_config.dart';
 import '../core/localization.dart';
 import '../database/models/user_model.dart';
 import '../database/repositories/user_repository.dart';
@@ -24,7 +25,7 @@ class AuthCubit extends Cubit<AuthState> {
       
       // Use backend API for login to support bcrypt password hashing
       final response = await http.post(
-        Uri.parse('https://mobdevproject-5qvu.onrender.com/api/auth/login'),
+        Uri.parse('${AppConfig.legacyApiUrl}/api/auth/login'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({
           'identifier': identifier,  // Send as identifier (email or phone)
@@ -113,7 +114,7 @@ class AuthCubit extends Cubit<AuthState> {
     try {
       // Use backend API for registration to support bcrypt password hashing
       final response = await http.post(
-        Uri.parse('https://mobdevproject-5qvu.onrender.com/api/auth/register'),
+        Uri.parse('${AppConfig.legacyApiUrl}/api/auth/register'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({
           'name': name,
@@ -233,7 +234,7 @@ class AuthCubit extends Cubit<AuthState> {
       
       // Use backend API for password change to support bcrypt hashing
       final response = await http.post(
-        Uri.parse('https://mobdevproject-5qvu.onrender.com/api/auth/change-password'),
+        Uri.parse('${AppConfig.legacyApiUrl}/api/auth/change-password'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({
           'userId': userId,
@@ -391,8 +392,7 @@ class AuthCubit extends Cubit<AuthState> {
   Future<Map<String, dynamic>> requestPasswordReset(String email) async {
     try {
       final response = await http.post(
-        Uri.parse(
-            'https://mobdevproject-5qvu.onrender.com/api/auth/forgot-password'),
+        Uri.parse('${AppConfig.legacyApiUrl}/api/auth/forgot-password'),
         headers: {'Content-Type': 'application/json'},
         body: json.encode({'email': email}),
       );

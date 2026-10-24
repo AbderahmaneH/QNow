@@ -43,3 +43,32 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# ---- Secrets and per-environment config (never commit) ----
+.env
+.env.*
+!.env.example
+*.env
+!*.env.example
+env/*.env
+supabase/functions/.env
+# Firebase config files belong to a specific Firebase project
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+macos/Runner/GoogleService-Info.plist
+lib/firebase_options.dart
+firebase-debug.log
+*service-account*.json
+*serviceAccount*.json
+# Android/iOS signing
+android/key.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+# Supabase CLI local state
+supabase/.branches
+supabase/.temp
+# Node tooling
+node_modules/

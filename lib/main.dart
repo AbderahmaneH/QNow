@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'core/app_config.dart';
 import 'logic/app_cubit.dart';
 import 'logic/auth_cubit.dart';
 import 'services/supabase_service.dart';
@@ -16,8 +17,16 @@ import 'database/repositories/notification_repository.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SupabaseService.initialize(url: 'https://rmxccujkhrmownftuvsn.supabase.co', anonKey: 'sb_publishable_ktYqW-uVXqp18sEImXdbyA_aUX8OVaF');
-  await NotificationService.initialize();
+  final missing = AppConfig.missingRequired();
+  if (missing.isNotEmpty) {
+    throw StateError(
+        'Missing build config: ${missing.join(', ')}. Run with --dart-define-from-file=env/app.env');
+  }
+  await SupabaseService.initialize(
+      url: AppConfig.supabaseUrl, anonKey: AppConfig.supabaseAnonKey);
+  if (AppConfig.pushEnabled) {
+    await NotificationService.initialize();
+  }
   runApp(const MyApp());
 }
 
