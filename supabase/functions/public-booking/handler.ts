@@ -32,7 +32,7 @@ export function createPublicBookingHandler(deps: PublicBookingDeps) {
     const ip = clientIp(req);
 
     if (req.method === 'GET' && route === 'business' && param) {
-      await enforceRateLimits(deps.rpc, [{ key: `read:${ip}`, max: 120, windowSeconds: 60 }]);
+      await enforceRateLimits(deps.rpc, [ip ? { key: `read:${ip}`, max: 120, windowSeconds: 60 } : null]);
       const page = await deps.rpc<BusinessPage | null>('public_get_business', { p_slug: parse(slug, param) });
       if (!page) throw new ApiError(404, 'business_not_found');
       return json(page, 200, { 'Cache-Control': 'public, max-age=30' });
@@ -40,7 +40,7 @@ export function createPublicBookingHandler(deps: PublicBookingDeps) {
 
     if (req.method === 'GET' && route === 'slots') {
       const query = parse(slotsQuery, Object.fromEntries(new URL(req.url).searchParams));
-      await enforceRateLimits(deps.rpc, [{ key: `read:${ip}`, max: 120, windowSeconds: 60 }]);
+      await enforceRateLimits(deps.rpc, [ip ? { key: `read:${ip}`, max: 120, windowSeconds: 60 } : null]);
       const slots = await deps.rpc<unknown[]>('public_get_slots', {
         p_slug: query.slug,
         p_service_id: query.service_id,
@@ -62,8 +62,8 @@ export function createPublicBookingHandler(deps: PublicBookingDeps) {
       if (body.phone && !phone) throw new ApiError(400, 'invalid_phone', 'Please check the phone number.');
 
       await enforceRateLimits(deps.rpc, [
-        { key: `book:ip:${ip}`, max: 10, windowSeconds: 600 },
-        ...(phone ? [{ key: `book:phone:${(await sha256Hex(phone)).slice(0, 32)}`, max: 5, windowSeconds: 3600 }] : []),
+        ip ? { key: `book:ip:${ip}`, max: 10, windowSeconds: 600 } : null,
+        phone ? { key: `book:phone:${(await sha256Hex(phone)).slice(0, 32)}`, max: 5, windowSeconds: 3600 } : null,
       ]);
 
       const result = await deps.rpc<BookingResult>('public_create_booking', {

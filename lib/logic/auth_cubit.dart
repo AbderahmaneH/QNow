@@ -34,10 +34,16 @@ class SignedIn extends AuthStatus {
 /// directly; this cubit only reflects whether someone is signed in.
 class AuthCubit extends Cubit<AuthStatus> {
   AuthCubit(this._auth) : super(const AuthUnknown()) {
-    final user = _auth.currentUser;
-    emit(user == null ? const SignedOut() : SignedIn(user));
     _subscription = _auth.changes.listen((change) {
       final user = change.session?.user;
+      emit(user == null ? const SignedOut() : SignedIn(user));
+    });
+    // Report the restored session as a change (Unknown -> SignedIn) so
+    // listeners load the business on a cold start. The stream usually does
+    // this itself; this covers the case where it stays silent.
+    Future<void>.delayed(Duration.zero, () {
+      if (isClosed || state is! AuthUnknown) return;
+      final user = _auth.currentUser;
       emit(user == null ? const SignedOut() : SignedIn(user));
     });
   }

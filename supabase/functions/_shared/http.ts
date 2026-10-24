@@ -54,9 +54,11 @@ export async function readJson(req: Request): Promise<unknown> {
 }
 
 // The caller's IP as seen by the Supabase edge, used only as a rate-limit key.
-export function clientIp(req: Request): string {
+// null when unknown: callers then skip per-IP limits rather than putting every
+// such visitor into one shared bucket.
+export function clientIp(req: Request): string | null {
   const forwarded = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return forwarded || req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip') || 'unknown';
+  return forwarded || req.headers.get('cf-connecting-ip') || req.headers.get('x-real-ip') || null;
 }
 
 // Path segments after the function name: /functions/v1/<fn>/a/b -> ['a', 'b'].

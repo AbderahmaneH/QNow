@@ -8,8 +8,10 @@ export interface Limit {
 }
 
 // Counts one hit against every limit; throws 429 if any is exceeded.
-export async function enforceRateLimits(rpc: Rpc, limits: Limit[]): Promise<void> {
+// null entries (e.g. a per-IP limit when the IP is unknown) are skipped.
+export async function enforceRateLimits(rpc: Rpc, limits: (Limit | null)[]): Promise<void> {
   for (const limit of limits) {
+    if (!limit) continue;
     const allowed = await rpc<boolean>('check_rate_limit', {
       p_key: limit.key,
       p_max: limit.max,

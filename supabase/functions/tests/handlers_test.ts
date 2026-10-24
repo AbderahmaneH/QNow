@@ -73,7 +73,7 @@ Deno.test('booking normalises the phone with the business country and returns th
   assertEquals(call.args.p_phone, '+213551234567');
   assertEquals(call.args.p_staff_id, null);
   const limits = rpc.calls.filter((c) => c.fn === 'check_rate_limit').map((c) => String(c.args.p_key));
-  assertEquals(limits.length, 2);
+  assertEquals(limits.length, 1, 'no client IP in this request: only the per-phone limit applies');
   assertEquals(limits.some((k) => k.includes('213551234567')), false, 'phone numbers are hashed in rate-limit keys');
 });
 
@@ -95,9 +95,21 @@ Deno.test('an invalid phone number is a 400 before anything is booked', async ()
   assertEquals(rpc.calls.some((c) => c.fn === 'public_create_booking'), false);
 });
 
+Deno.test('without a client IP, per-IP limits are skipped instead of shared', async () => {
+  const { app, rpc } = publicApp();
+  await app(request('public-booking/business/salon-karim'));
+  assertEquals(rpc.calls.filter((c) => c.fn === 'check_rate_limit').length, 0);
+  await app(
+    request('public-booking/business/salon-karim', { headers: { 'x-forwarded-for': '203.0.113.7, 10.0.0.1' } }),
+  );
+  assertEquals(rpc.calls.find((c) => c.fn === 'check_rate_limit')?.args.p_key, 'read:203.0.113.7');
+});
+
 Deno.test('rate limits answer 429 with Retry-After', async () => {
   const { app } = publicApp({ check_rate_limit: false });
-  const res = await app(request('public-booking/business/salon-karim'));
+  const res = await app(
+    request('public-booking/business/salon-karim', { headers: { 'x-forwarded-for': '203.0.113.7' } }),
+  );
   assertEquals(res.status, 429);
   assertEquals(res.headers.get('retry-after'), '60');
 });

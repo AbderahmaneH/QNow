@@ -26,7 +26,10 @@ export function createManageBookingHandler(deps: ManageBookingDeps) {
     const tokenKey = (await sha256Hex(token)).slice(0, 32);
 
     if (req.method === 'GET') {
-      await enforceRateLimits(deps.rpc, [{ key: `manage-read:${ip}`, max: 60, windowSeconds: 60 }]);
+      await enforceRateLimits(deps.rpc, [
+        ip ? { key: `manage-read:${ip}`, max: 60, windowSeconds: 60 } : null,
+        { key: `manage-read:${tokenKey}`, max: 120, windowSeconds: 600 },
+      ]);
       if (action === '') {
         return json(await deps.rpc('manage_get_appointment', { p_token: token }));
       }
@@ -43,7 +46,7 @@ export function createManageBookingHandler(deps: ManageBookingDeps) {
 
     if (req.method === 'POST') {
       await enforceRateLimits(deps.rpc, [
-        { key: `manage-write:${ip}`, max: 30, windowSeconds: 600 },
+        ip ? { key: `manage-write:${ip}`, max: 30, windowSeconds: 600 } : null,
         { key: `manage-write:${tokenKey}`, max: 10, windowSeconds: 600 },
       ]);
       if (action === 'confirm') {

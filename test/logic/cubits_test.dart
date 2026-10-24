@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:booking_app/core/clock.dart';
 import 'package:booking_app/data/models/appointment.dart';
@@ -6,16 +8,20 @@ import 'package:booking_app/data/models/enums.dart';
 import 'package:booking_app/data/repositories/appointment_repository.dart';
 import 'package:booking_app/data/repositories/auth_repository.dart';
 import 'package:booking_app/data/repositories/business_repository.dart';
+import 'package:booking_app/logic/auth_cubit.dart';
 import 'package:booking_app/logic/calendar_cubit.dart';
 import 'package:booking_app/logic/session_cubit.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthState, User;
 
 class MockBusinessRepository extends Mock implements BusinessRepository {}
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
 class MockAppointmentRepository extends Mock implements AppointmentRepository {}
+
+class MockUser extends Mock implements User {}
 
 Business business(String id, {String timezone = 'Africa/Algiers'}) => Business(
       id: id,
@@ -45,6 +51,32 @@ Appointment appointment(String id, DateTime start) => Appointment(
 
 void main() {
   setUpAll(initializeTimeZones);
+
+  group('AuthCubit', () {
+    test('a restored session is reported as a change, so the app loads the business on a cold start', () async {
+      final auth = MockAuthRepository();
+      final user = MockUser();
+      when(() => user.id).thenReturn('u1');
+      when(() => auth.currentUser).thenReturn(user);
+      // The auth stream stays silent, as it may before the first event.
+      when(() => auth.changes).thenAnswer((_) => const Stream<AuthState>.empty());
+
+      final cubit = AuthCubit(auth);
+      expect(cubit.state, isA<AuthUnknown>(), reason: 'listeners must be able to see the transition');
+      final next = await cubit.stream.first;
+      expect(next, isA<SignedIn>());
+      await cubit.close();
+    });
+
+    test('no session means signed out', () async {
+      final auth = MockAuthRepository();
+      when(() => auth.currentUser).thenReturn(null);
+      when(() => auth.changes).thenAnswer((_) => StreamController<AuthState>().stream);
+      final cubit = AuthCubit(auth);
+      expect(await cubit.stream.first, isA<SignedOut>());
+      await cubit.close();
+    });
+  });
 
   group('SessionCubit', () {
     late MockBusinessRepository businesses;

@@ -135,9 +135,9 @@ fails CI if any of these is forgotten.
 | --- | --- |
 | `npm run db:test` | 147 pgTAP assertions: RLS isolation for every table and role, double booking, availability (incl. DST), public booking and manage links, reminders and retries, onboarding, plan limits, dashboard, schedule RPCs. Needs Docker. |
 | `npm run db:test:lite` | The same migrations, seed and tests in an in-memory Postgres, no Docker (~30 s) |
-| `cd supabase/functions && deno task test` | 40 tests: message templates (3 languages), DST formatting, validation, phone normalisation, providers, dispatcher retries/quota/push, routing, CORS, webhook signatures |
+| `cd supabase/functions && deno task test` | 41 tests: message templates (3 languages), DST formatting, validation, phone normalisation, providers, dispatcher retries/quota/push, routing, CORS, webhook signatures |
 | `cd booking-web && npm test` | 24 tests: timezone/DST formatting, translations, booking and manage flows, RTL |
-| `flutter test` | 33 tests: business clock across DST, phone normalisation, models, cubits, translations and plurals, RTL layout |
+| `flutter test` | 35 tests: business clock across DST, phone normalisation, models, auth/session/calendar cubits, translations and plurals, RTL layout |
 
 CI (`.github/workflows/ci.yml`) runs all of them on every push and pull request.
 
