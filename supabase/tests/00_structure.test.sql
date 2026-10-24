@@ -39,7 +39,8 @@ select set_eq(
        from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute') $$,
   array['accept_pending_invitations', 'book_appointment', 'create_business', 'get_available_slots',
-        'get_dashboard_stats', 'register_device', 'reschedule_appointment', 'unregister_device'],
+        'get_dashboard_stats', 'register_device', 'reschedule_appointment', 'set_business_hours',
+        'set_service_staff', 'set_staff_schedule', 'set_staff_services', 'unregister_device'],
   'authenticated users can call exactly the team-app RPCs'
 );
 
