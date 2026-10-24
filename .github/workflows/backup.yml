@@ -31,7 +31,10 @@ jobs:
           mkdir backup
           npx supabase db dump --db-url "$SUPABASE_DB_URL" --role-only -f backup/roles.sql
           npx supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/schema.sql
-          npx supabase db dump --db-url "$SUPABASE_DB_URL" --data-only --use-copy -f backup/data.sql
+          # Scheduler and HTTP-queue rows are recreated by the migrations; skip them.
+          npx supabase db dump --db-url "$SUPABASE_DB_URL" --data-only --use-copy \
+            -x cron.job,cron.job_run_details,net.http_request_queue,net._http_response \
+            -f backup/data.sql
           tar -czf backup.tar.gz backup
       - name: Encrypt
         env:
