@@ -1,3 +1,9 @@
-*.sh text eol=lf
-*.sql text eol=lf
-*.toml text eol=lf
+# Always LF in the repo and in working copies (Deno, Dart and SQL tooling expect it).
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.ico binary
+*.ttf binary
+*.jar binary
