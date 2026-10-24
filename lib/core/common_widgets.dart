@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import '../l10n/gen/app_localizations.dart';
 import 'app_colors.dart';
-import 'localization.dart';
 
 // Buttons
 
@@ -547,81 +547,6 @@ class AppContainers {
   }
 }
 
-// Role toggle
-
-class RoleToggle extends StatelessWidget {
-  final bool isBusinessOwner;
-  final ValueChanged<bool> onChanged;
-  final Duration animationDuration;
-
-  const RoleToggle({
-    super.key,
-    required this.isBusinessOwner,
-    required this.onChanged,
-    this.animationDuration = const Duration(milliseconds: 300),
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: animationDuration,
-      decoration: BoxDecoration(
-        color: AppColors.buttonSecondaryLight,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        children: [
-          _buildToggleOption(
-            text: context.loc('customer'),
-            isSelected: !isBusinessOwner,
-            onTap: () => onChanged(false),
-          ),
-          _buildToggleOption(
-            text: context.loc('business_owner'),
-            isSelected: isBusinessOwner,
-            onTap: () => onChanged(true),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildToggleOption({
-    required String text,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: animationDuration,
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: Center(
-            child: Text(
-              text,
-              style: TextStyle(
-                fontFamily: AppFonts.body,
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-                color: isSelected
-                    ? AppColors.white
-                    : (AppColors.textSecondaryLight),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// Logo header
-
 class LogoHeader extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -841,7 +766,7 @@ class AppStates {
             if (onRetry != null) ...[
               const SizedBox(height: 16),
               AppButtons.primaryButton(
-                text: context.loc('try_again'),
+                text: AppLocalizations.of(context).retry,
                 onPressed: onRetry,
                 isFullWidth: false,
                 context: context,

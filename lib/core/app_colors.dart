@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  // Primary Colors - Modern Blue
-  static const Color primary = Color(0xFF333333); // Deep Blue
-  static const Color primaryLight = Color(0xFF6B8BC8);
+  // Primary Colors - Modern Blue (same as the booking web app)
+  static const Color primary = Color(0xFF1F6FEB);
+  static const Color primaryLight = Color(0xFFE8F0FE);
 
   // Secondary Colors - Teal/Green
   static const Color secondary = Color(0xFF4ECDC4); // Teal
@@ -33,19 +33,12 @@ class AppColors {
   static const Color info = Color(0xFF17A2B8); // Cyan/Blue
   static const Color infoLight = Color(0xFFD1ECF1);
 
-  // Queue Status Colors
-  static const Color queueActive = success;
-  static const Color queueInactive = Color(0xFF6C757D);
-  static const Color queuePaused = warning;
-  static const Color queueFull = error;
-  static const Color queueAlmostFull = Color(0xFFFF6B35); // Orange
-
-  // Customer Status Colors
-  static const Color customerWaiting = primary;
-  static const Color customerNotified = warning;
-  static const Color customerServed = success;
-  static const Color customerCancelled = error;
-  static const Color customerMissed = Color(0xFF6C757D);
+  // Appointment Status Colors
+  static const Color statusPending = Color(0xFFB7791F); // Dark amber, readable on white
+  static const Color statusConfirmed = primary;
+  static const Color statusCompleted = success;
+  static const Color statusCancelled = Color(0xFF6C757D);
+  static const Color statusNoShow = error;
 
   // Border Colors
   static const Color borderLight = Color(0xFFE0E0E0);
@@ -117,7 +110,7 @@ class AppColors {
 
   // Material Color for primary color
   static MaterialColor get primarySwatch =>
-      const MaterialColor(0xFF333333, <int, Color>{
+      const MaterialColor(0xFF1F6FEB, <int, Color>{
         50: Color(0xFFE8EAF6),
         100: Color(0xFFC5CAE9),
         200: Color(0xFF9FA8DA),

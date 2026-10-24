@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Working name. Change it here (and in values-fr / values-ar) once you pick your brand. -->
+    <string name="app_name">Bookings</string>
+    <string name="notification_channel_bookings">Bookings</string>
+</resources>

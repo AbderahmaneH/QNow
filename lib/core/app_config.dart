@@ -20,9 +20,6 @@ class AppConfig {
   /// project. Leave this false until they are in place.
   static const pushEnabled = bool.fromEnvironment('PUSH_ENABLED');
 
-  /// Old Node backend. Removed once Supabase Auth replaces it.
-  static const legacyApiUrl = String.fromEnvironment('LEGACY_API_URL');
-
   static List<String> missingRequired() => [
         if (supabaseUrl.isEmpty) 'SUPABASE_URL',
         if (supabaseAnonKey.isEmpty) 'SUPABASE_ANON_KEY',

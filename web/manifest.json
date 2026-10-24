@@ -1,11 +1,11 @@
 {
-    "name": "lab3c1",
-    "short_name": "lab3c1",
+    "name": "Bookings",
+    "short_name": "Bookings",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#1F6FEB",
+    "theme_color": "#1F6FEB",
+    "description": "Bookings and reminders for your business.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

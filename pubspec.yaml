@@ -1,50 +1,62 @@
-name: qnow
-description: A queue management app for businesses and customers.
+name: booking_app
+description: Booking and reminders for small service businesses (owner and staff app).
 
 publish_to: 'none'
 
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: '>=3.10.0 <4.0.0'
+  flutter: '>=3.38.0'
 
 dependencies:
-  firebase_core: ^3.0.0
-  firebase_messaging: ^15.0.0
-  flutter_local_notifications: ^17.0.0
   flutter:
     sdk: flutter
-  flutter_bloc: ^9.1.1
-  equatable: ^2.0.5
-  supabase_flutter: ^2.12.0
-  cupertino_icons: ^1.0.2
-  http: ^1.1.0
   flutter_localizations:
     sdk: flutter
-  url_launcher: ^6.2.0
-  permission_handler: ^11.3.0
-  flutter_map: ^7.0.2
-  latlong2: ^0.9.1
-  geocoding: ^3.0.0
-  geolocator: ^13.0.0
+  intl: ^0.20.2
+  flutter_bloc: ^9.1.1
+  equatable: ^2.0.7
+  supabase_flutter: ^2.18.2
+  # Push notifications (owner/staff). Only active with PUSH_ENABLED=true and
+  # your own Firebase config files in place (see SETUP.md).
+  firebase_core: ^4.15.0
+  firebase_messaging: ^16.7.0
+  timezone: ^0.11.1
+  share_plus: ^13.3.1
+  url_launcher: ^6.3.2
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
+  geolocator: ^14.1.1
+  sentry_flutter: ^9.30.1
+  cupertino_icons: ^1.0.8
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  build_runner: ^2.4.6
+  bloc_test: ^10.0.0
+  mocktail: ^1.0.5
   flutter_launcher_icons: ^0.13.1
 
 flutter:
   uses-material-design: true
-  
-  assets:
-    - assets/images/qnow_logo.png
+  generate: true
 
+  assets:
+    - assets/images/
+
+# App icon. Replace assets/images/app_icon.png with your own brand icon, then run
+#   dart run flutter_launcher_icons
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/qnow_logo.png"
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/images/qnow_logo.png"
+  image_path: "assets/images/app_icon.png"
+  adaptive_icon_background: "#1F6FEB"
+  adaptive_icon_foreground: "assets/images/app_icon_foreground.png"
   remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: "assets/images/app_icon.png"
+    background_color: "#1F6FEB"
+    theme_color: "#1F6FEB"
