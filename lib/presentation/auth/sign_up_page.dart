@@ -40,13 +40,14 @@ class _SignUpPageState extends State<SignUpPage> {
       _error = null;
     });
     try {
-      await context.read<AuthRepository>().signUp(
+      final needsCode = await context.read<AuthRepository>().signUp(
             fullName: _name.text,
             email: _email.text,
             password: _password.text,
             language: Localizations.localeOf(context).languageCode,
           );
-      if (!mounted) return;
+      // Without email confirmation the user is signed in and AuthGate takes over.
+      if (!mounted || !needsCode) return;
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => VerifyCodePage(email: _email.text.trim())));
     } catch (e) {
       if (mounted) setState(() => _error = describeError(e, context.l10n));

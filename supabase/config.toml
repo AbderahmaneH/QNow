@@ -226,8 +226,9 @@ enable_signup = true
 # addresses. If disabled, only the new email is required to confirm.
 double_confirm_changes = true
 # If enabled, users need to confirm their email address before signing in.
-# The app confirms with the 6-digit code from the email (no deep links needed).
-enable_confirmations = true
+# Off: accounts work right after sign-up (no email needed). Turn on once a custom
+# SMTP provider is set up; the app then asks for the 6-digit code.
+enable_confirmations = false
 # If enabled, users will need to reauthenticate or have logged in recently to change their password.
 secure_password_change = true
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
@@ -240,14 +241,15 @@ otp_expiry = 3600
 # Locally, emails land in Mailpit (http://127.0.0.1:54324). The hosted project
 # needs your own SMTP server: see [remotes.production.auth.email.smtp] below.
 
-# Code-based emails: the app asks for the 6-digit {{ .Token }}.
-[auth.email.template.confirmation]
-subject = "Your confirmation code / Votre code de confirmation / رمز التأكيد"
-content_path = "./supabase/templates/confirmation.html"
-
-[auth.email.template.recovery]
-subject = "Your password reset code / Code de réinitialisation / رمز إعادة التعيين"
-content_path = "./supabase/templates/recovery.html"
+# Code-based emails (6-digit {{ .Token }}). Free projects can only change
+# templates with a custom SMTP provider: uncomment both blocks after setting one up.
+# [auth.email.template.confirmation]
+# subject = "Your confirmation code / Votre code de confirmation / رمز التأكيد"
+# content_path = "./supabase/templates/confirmation.html"
+#
+# [auth.email.template.recovery]
+# subject = "Your password reset code / Code de réinitialisation / رمز إعادة التعيين"
+# content_path = "./supabase/templates/recovery.html"
 
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]
@@ -434,12 +436,12 @@ enabled = true
 # root .env, then run `npm run config:push`. Anything not overridden here uses
 # the values above. See SETUP.md, step 3.
 # =============================================================================
-# [remotes.production]
-# project_id = "your-project-ref"
+[remotes.production]
+project_id = "vhsvpqvnhrjucjytryap"
 #
-# [remotes.production.auth]
-# site_url = "https://book.example.com"
-# additional_redirect_urls = ["https://book.example.com"]
+[remotes.production.auth]
+site_url = "https://book.example.com"
+additional_redirect_urls = ["https://book.example.com"]
 #
 # [remotes.production.auth.email.smtp]
 # enabled = true

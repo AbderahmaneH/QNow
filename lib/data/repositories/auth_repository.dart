@@ -14,17 +14,20 @@ class AuthRepository {
   Future<void> signIn(String email, String password) =>
       _client.auth.signInWithPassword(email: email.trim().toLowerCase(), password: password);
 
-  Future<void> signUp({
+  /// Returns true when the account still needs its email confirmed (code).
+  Future<bool> signUp({
     required String fullName,
     required String email,
     required String password,
     required String language,
-  }) =>
-      _client.auth.signUp(
-        email: email.trim().toLowerCase(),
-        password: password,
-        data: {'full_name': fullName.trim(), 'language': language},
-      );
+  }) async {
+    final response = await _client.auth.signUp(
+      email: email.trim().toLowerCase(),
+      password: password,
+      data: {'full_name': fullName.trim(), 'language': language},
+    );
+    return response.session == null;
+  }
 
   Future<void> verifySignupCode(String email, String code) =>
       _client.auth.verifyOTP(type: OtpType.signup, email: email.trim().toLowerCase(), token: code.trim());
