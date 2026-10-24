@@ -1,0 +1,50 @@
+name: Nightly database backup
+
+# The free Supabase plan has no downloadable backups. This workflow dumps the
+# production database every night, encrypts it and keeps it as a workflow
+# artifact for 30 days. Download and copy it somewhere you control (see
+# SETUP.md, "Backups"). Needs two repository secrets:
+#   SUPABASE_DB_URL    the "Session pooler" connection string, with password
+#   BACKUP_PASSPHRASE  a long random passphrase; store it in your password manager
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Dump roles, schema and data
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_DB_URL}" ]; then echo "SUPABASE_DB_URL secret is not set"; exit 1; fi
+          mkdir backup
+          npx supabase db dump --db-url "$SUPABASE_DB_URL" --role-only -f backup/roles.sql
+          npx supabase db dump --db-url "$SUPABASE_DB_URL" -f backup/schema.sql
+          npx supabase db dump --db-url "$SUPABASE_DB_URL" --data-only --use-copy -f backup/data.sql
+          tar -czf backup.tar.gz backup
+      - name: Encrypt
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          if [ -z "${BACKUP_PASSPHRASE}" ]; then echo "BACKUP_PASSPHRASE secret is not set"; exit 1; fi
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" \
+            --symmetric --cipher-algo AES256 -o "db-backup-$(date -u +%Y%m%d).tar.gz.gpg" backup.tar.gz
+          rm -rf backup backup.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: db-backup
+          path: db-backup-*.tar.gz.gpg
+          retention-days: 30
+          if-no-files-found: error
