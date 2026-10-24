@@ -22,7 +22,7 @@ $$;
 revoke execute on function private.retry_delay(integer) from public;
 
 create function public.claim_due_reminders(p_limit integer default 25)
-returns setof jsonb
+returns table (msg jsonb)
 language plpgsql
 security definer
 set search_path = ''
@@ -73,7 +73,7 @@ begin
     'service_name', s.name,
     'staff_name', st.display_name,
     'business', jsonb_build_object(
-      'name', b.name, 'slug', b.slug, 'timezone', b.timezone, 'phone', b.phone,
+      'name', b.name, 'slug', b.slug, 'timezone', b.timezone, 'country_code', b.country_code, 'phone', b.phone,
       'address_line', b.address_line, 'city', b.city, 'default_language', b.default_language
     ),
     'customer', case when cu.id is null then null else jsonb_build_object(

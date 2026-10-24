@@ -1,0 +1,21 @@
+{
+  "lock": false,
+  "tasks": {
+    "check": "deno check public-booking/index.ts manage-booking/index.ts dispatch-reminders/index.ts message-status/index.ts",
+    "test": "deno test --allow-env tests/",
+    "lint": "deno lint",
+    "fmt": "deno fmt --check"
+  },
+  "compilerOptions": {
+    "strict": true
+  },
+  "fmt": {
+    "lineWidth": 120,
+    "singleQuote": true
+  },
+  "lint": {
+    "rules": {
+      "tags": ["recommended"]
+    }
+  }
+}
