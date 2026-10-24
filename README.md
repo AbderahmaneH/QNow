@@ -1,4 +1,4 @@
-# Bookings and reminders for small service businesses
+# Rendeza: bookings and reminders for small service businesses
 
 A multi-business booking platform sold as a monthly subscription to barbers,
 salons, clinics, tutors, mechanics and other appointment-based businesses.
@@ -13,7 +13,8 @@ salons, clinics, tutors, mechanics and other appointment-based businesses.
 
 English, French and Arabic (right-to-left) throughout.
 
-> Setting up a new environment? Follow **[SETUP.md](SETUP.md)** step by step.
+> First run on a phone? Follow **[SETUP.md → Quick start](SETUP.md#quick-start-test-on-your-android-phone)**.
+> Going live? The rest of [SETUP.md](SETUP.md).
 
 ## Architecture
 

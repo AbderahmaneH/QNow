@@ -1,11 +1,212 @@
-# Setup guide
+# Setup guide (Rendeza)
 
 How to bring the platform up on **new** Supabase and Firebase projects, from
-zero, and how to make sure you never lose access to them again. Follow the
-steps in order. Every step says where each value goes.
+zero, and how to make sure you never lose access to them again.
+
+- **First time?** Do [Quick start: test on your Android phone](#quick-start-test-on-your-android-phone)
+  below. It is the shortest path to a working app (about an hour) and skips
+  everything optional.
+- **Going live** with real customers: then do the numbered sections 0–10.
 
 Nothing here depends on the old projects. Their keys are dead to you, so ignore
 any old URLs or keys you find in git history.
+
+
+---
+
+## Quick start: test on your Android phone
+
+What you will have at the end: the Rendeza app on your phone talking to your
+own Supabase project, a public booking page on the internet, and booking
+messages visible in the logs (or arriving on your WhatsApp with step Q7).
+
+Commands are for **PowerShell**, run from the repository folder
+(`C:\Users\ACER\Documents\GitHub\MobDevProject`).
+
+### Q1. Create the Supabase project (10 min)
+
+1. Go to <https://supabase.com>, *Start your project*, sign up. **Use the email
+   you will keep** (see section 0): during this test, sign-in codes can only be
+   sent to this address.
+2. *New project*: name `rendeza`, generate a database password and **save it in
+   your password manager**, region *Central EU (Frankfurt)*. Wait until it is ready.
+3. Note four values:
+   - **Project URL**: *Project Settings → Data API*, e.g. `https://abcdefghijklmnop.supabase.co`
+   - **Project ref**: the `abcdefghijklmnop` part
+   - **Publishable key**: *Project Settings → API Keys*, starts with `sb_publishable_`
+   - **Database password**: from step 2
+
+### Q2. Create the database (5 min)
+
+```powershell
+npm install
+npx supabase login
+npx supabase link --project-ref abcdefghijklmnop     # your ref; asks for the DB password
+npx supabase db push                                 # answer Y
+```
+
+This creates every table, rule and function. If it stops with an error, copy
+the error message and send it to me.
+
+### Q3. Turn on 6-digit email codes (5 min)
+
+1. Open `supabase/config.toml`, go to the very end and remove the `# ` in front
+   of these lines (leave the SMTP block commented for now):
+
+```toml
+[remotes.production]
+project_id = "abcdefghijklmnop"
+
+[remotes.production.auth]
+site_url = "https://book.example.com"
+additional_redirect_urls = ["https://book.example.com"]
+```
+
+   Put your project ref in `project_id`. Leave the URLs as they are for now
+   (the app does not use them).
+2. Push it:
+
+```powershell
+npm run config:push                                  # answer Y
+```
+
+3. Check in the dashboard: *Authentication → Emails → Confirm signup* now shows
+   an email with a `{{ .Token }}` code. If not, paste the content of
+   `supabase/templates/confirmation.html` there, and
+   `supabase/templates/recovery.html` into *Reset password*.
+
+Supabase's built-in mailer only sends to members of your Supabase account, and
+only a few emails per hour. That is fine for this test: sign up in the app with
+the **same email** as your Supabase account. Real users need your own SMTP
+(section 3).
+
+### Q4. Deploy the server functions (10 min)
+
+```powershell
+Copy-Item supabase\functions\.env.example supabase\functions\.env
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Open `supabase/functions/.env` and set:
+
+- `APP_ENV=development` (messages are written to the logs instead of being sent)
+- `CRON_SECRET=` the long random value the `node` command printed
+- leave `PUBLIC_BOOKING_URL` for now (Q5 sets it)
+
+Then:
+
+```powershell
+npx supabase secrets set --env-file supabase\functions\.env
+npm run functions:deploy
+```
+
+In the dashboard, *SQL Editor → New query*, run this with your ref and your
+CRON_SECRET:
+
+```sql
+select vault.create_secret('https://abcdefghijklmnop.supabase.co', 'project_url');
+select vault.create_secret('PASTE-YOUR-CRON-SECRET', 'cron_secret');
+```
+
+### Q5. Put the booking page online (10 min)
+
+```powershell
+Copy-Item booking-web\.env.example booking-web\.env
+```
+
+In `booking-web/.env` set `VITE_SUPABASE_URL` (Project URL) and
+`VITE_SUPABASE_ANON_KEY` (publishable key). Then:
+
+```powershell
+cd booking-web
+npm install
+npm run build
+cd ..
+```
+
+1. Create a free account at <https://app.netlify.com> (same email).
+2. Open <https://app.netlify.com/drop> and drag the folder `booking-web\dist`
+   onto the page. You get an address like `https://cheerful-otter-123.netlify.app`.
+   (*Site configuration → Change site name* lets you pick e.g.
+   `rendeza-test.netlify.app`.)
+3. Put that address in `supabase/functions/.env` as
+   `PUBLIC_BOOKING_URL=https://rendeza-test.netlify.app` and run again:
+
+```powershell
+npx supabase secrets set --env-file supabase\functions\.env
+```
+
+### Q6. Install the app on your phone (15 min)
+
+1. App settings:
+
+```powershell
+Copy-Item env\app.env.example env\app.env
+```
+
+   In `env/app.env` set `SUPABASE_URL`, `SUPABASE_ANON_KEY` (publishable key)
+   and `PUBLIC_BOOKING_URL` (your Netlify address). Keep `PUSH_ENABLED=false`.
+2. Once only: `flutter doctor --android-licenses`, answering `y` to each question.
+3. On the phone: *Settings → About phone →* tap *Build number* 7 times
+   (developer mode), then *Settings → System → Developer options →* turn on
+   *USB debugging*. Plug the phone into the PC and accept the "Allow USB
+   debugging" prompt on the phone.
+4. `flutter devices` should list your phone. Then:
+
+```powershell
+flutter run --release --dart-define-from-file=env\app.env
+```
+
+   The first build takes several minutes; the app stays installed afterwards.
+   No cable? Run `flutter build apk --release --dart-define-from-file=env\app.env`,
+   copy `build\app\outputs\flutter-apk\app-release.apk` to the phone and open
+   it, allowing "install unknown apps" when asked.
+5. In the app: *Create account* with your Supabase email → type the 6-digit
+   code from the email → pick a business type, fill in the details and hours →
+   *Create my business*. Your booking link is shown: tap *Share* to send it to
+   yourself.
+6. Open the link in the phone's browser, book something for tomorrow, and
+   choose *WhatsApp* or *SMS* for reminders.
+7. Back in the app, pull down on *Today* or *Calendar*: the booking is there.
+   Tap it to see its messages (confirmation, 24 h and 2 h reminders).
+8. In the dashboard, *Edge Functions → dispatch-reminders → Logs*: within a
+   minute, a line "console provider: message not sent (development)" shows the
+   confirmation text. That proves the whole chain works.
+
+### Q7. (Optional) Receive the messages on WhatsApp with Twilio
+
+Twilio is **not free**: a new account gets about $15 of trial credit, which is
+enough for testing. The trial only sends to your own verified numbers, adds
+"Sent from a Twilio trial account", and SMS may be limited to your sign-up
+country. The **WhatsApp Sandbox** is the easiest way to test from Algeria.
+
+1. Sign up at <https://www.twilio.com/try-twilio> and verify your phone number.
+2. *Console → Messaging → Try it out → Send a WhatsApp message*. From your
+   phone's WhatsApp, send the `join <two-words>` message shown there to
+   **+1 415 523 8886**.
+3. Copy *Account SID* and *Auth Token* from the Console home page into
+   `supabase/functions/.env`:
+
+```
+WHATSAPP_PROVIDER=twilio
+TWILIO_ACCOUNT_SID=AC...
+TWILIO_AUTH_TOKEN=...
+TWILIO_WHATSAPP_FROM=+14155238886
+```
+
+4. Run `npx supabase secrets set --env-file supabase\functions\.env`.
+5. Book again choosing *WhatsApp* and your number: the confirmation arrives on
+   WhatsApp. The sandbox only delivers to phones that sent "join" in the last
+   24 hours; send it again if messages stop.
+
+Production WhatsApp needs your own approved sender and templates (section 5),
+and each message is billed by Meta and Twilio.
+
+### Managing subscriptions (by hand for now)
+
+New businesses get a 14-day trial. To activate a paying customer, use the SQL
+in section 2 ("Make yourself platform admin" and the `update public.subscriptions`
+example).
 
 ---
 
@@ -28,7 +229,7 @@ password manager (Bitwarden, 1Password...). Wherever a service allows it, add a
 | --- | --- | --- |
 | Node.js | 22 LTS | Supabase CLI (pinned in `package.json`), booking web app |
 | Flutter | 3.38.5 (stable) | The owner/staff app |
-| Docker Desktop | latest | Local Supabase (`npm run db:start`) and `npm run db:test` |
+| Docker Desktop | latest (optional) | Local Supabase (`npm run db:start`) and `npm run db:test`; not needed to deploy |
 | Deno | 2.x (optional) | Running Edge Function tests locally |
 | Git | any | |
 
@@ -165,19 +366,14 @@ Firebase is used **only** for push notifications to the owner/staff app
 ("New booking", "Booking cancelled"). Customers get SMS, WhatsApp or email.
 You can skip this step and launch without push: leave `PUSH_ENABLED=false`.
 
-### 4.1 Choose the app ID first
+### 4.1 The app ID
 
-Android and iOS apps are registered in Firebase by their ID, and the stores
-reject the current placeholder `com.example.lab3c1`. Pick your final ID, e.g.
-`com.yourbrand.bookings`, and change it before registering:
-
-- `android/app/build.gradle.kts`: `namespace` and `applicationId`
-- `android/app/src/main/kotlin/com/example/lab3c1/MainActivity.kt`: move the
-  file to `kotlin/com/yourbrand/bookings/` and change its `package` line
-- iOS: open `ios/Runner.xcworkspace` in Xcode → *Runner* target →
-  *Signing & Capabilities* → *Bundle Identifier*
-- The display name lives in `android/app/src/main/res/values*/strings.xml` and
-  `ios/Runner/Info.plist` (`CFBundleDisplayName`)
+The app is **Rendeza**, Android package `com.rendeza.app` (the iOS bundle ID is
+set the same, for later). Register Firebase with exactly this ID. The display
+name lives in `android/app/src/main/res/values*/strings.xml`. Before
+publishing, check the name is free as a trademark in your markets (e.g. INAPI
+in Algeria, the WIPO Global Brand Database) and on the Play Store, and buy the
+domain.
 
 ### 4.2 Create the project and register the apps
 
@@ -186,10 +382,10 @@ reject the current placeholder `com.example.lab3c1`. Pick your final ID, e.g.
    owner as **Owner**.
 2. *Add app → Android*, with your package name. Download
    `google-services.json` and put it at **`android/app/google-services.json`**.
-3. *Add app → iOS*, with your bundle ID. Download `GoogleService-Info.plist`,
+3. iOS (later; not needed for an Android-only launch): *Add app → iOS*, with your bundle ID. Download `GoogleService-Info.plist`,
    then in Xcode drag it into the **Runner** folder (check "Copy items" and the
    Runner target).
-4. iOS only: create an APNs key in your Apple Developer account
+4. iOS only (later): create an APNs key in your Apple Developer account
    (*Certificates, IDs & Profiles → Keys → +*, enable *Apple Push Notifications
    service*), download the `.p8` and upload it in Firebase *Project settings →
    Cloud Messaging → Apple app configuration*. In Xcode, add the capabilities
@@ -233,7 +429,7 @@ Android app still builds, just without push.
 
 ```bash
 npx supabase secrets set --env-file supabase/functions/.env
-npx supabase functions deploy
+npm run functions:deploy        # bundles on Supabase's side: no Docker needed
 ```
 
 3. Give the cron job the URL and the shared secret. In *SQL Editor*:
@@ -364,7 +560,7 @@ year. The goal: no account depends on one person or one mailbox.
 | Email provider (Resend...) | auth codes, email reminders | | | | | |
 | Cloudflare Pages / Netlify | booking website | | | | | |
 | Google Play Console | Android app | | | | | |
-| Apple Developer | iOS app | | | | | |
+| Apple Developer (later) | iOS app | | | | | |
 | Sentry (optional) | error reports | | | | | |
 
 Secrets to keep in the password manager, never in git:

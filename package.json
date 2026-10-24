@@ -11,7 +11,7 @@
     "db:push": "supabase db push",
     "db:diff": "supabase db diff",
     "functions:serve": "supabase functions serve --env-file supabase/functions/.env",
-    "functions:deploy": "supabase functions deploy",
+    "functions:deploy": "supabase functions deploy --use-api",
     "config:push": "supabase config push",
     "db:test:lite": "node tools/db-test-lite/run.mjs . test",
     "db:seed:lite": "node tools/db-test-lite/run.mjs . seed"

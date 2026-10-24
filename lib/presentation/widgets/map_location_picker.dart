@@ -75,7 +75,7 @@ class _MapLocationPickerState extends State<MapLocationPicker> {
             children: [
               TileLayer(
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'booking_app',
+                userAgentPackageName: 'com.rendeza.app',
               ),
               if (_point != null)
                 MarkerLayer(markers: [

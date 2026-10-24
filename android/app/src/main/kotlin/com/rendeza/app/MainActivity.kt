@@ -1,4 +1,4 @@
-package com.example.lab3c1
+package com.rendeza.app
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
