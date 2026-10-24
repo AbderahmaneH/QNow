@@ -1,0 +1,25 @@
+{
+  "name": "booking-platform-tooling",
+  "private": true,
+  "description": "Dev tooling for the database and Edge Functions. The app itself is Flutter (see pubspec.yaml).",
+  "scripts": {
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "supabase test db",
+    "db:lint": "supabase db lint --level warning",
+    "db:push": "supabase db push",
+    "db:diff": "supabase db diff",
+    "functions:serve": "supabase functions serve --env-file supabase/functions/.env",
+    "functions:deploy": "supabase functions deploy",
+    "config:push": "supabase config push",
+    "db:test:lite": "node tools/db-test-lite/run.mjs . test",
+    "db:seed:lite": "node tools/db-test-lite/run.mjs . seed"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.8",
+    "@electric-sql/pglite-pgtap": "0.0.9",
+    "supabase": "2.120.0"
+  },
+  "type": "module"
+}
