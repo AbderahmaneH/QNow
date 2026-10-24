@@ -569,6 +569,7 @@ as $$
     'customer', jsonb_build_object('full_name', c.full_name,
                                    'language', coalesce(c.language, b.default_language)),
     'business', jsonb_build_object('name', b.name, 'slug', b.slug, 'timezone', b.timezone,
+                                   'country_code', b.country_code,
                                    'phone', b.phone, 'address_line', b.address_line, 'city', b.city,
                                    'default_language', b.default_language,
                                    'cancellation_notice_minutes', b.cancellation_notice_minutes),
