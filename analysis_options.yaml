@@ -1,4 +1,15 @@
 include: package:flutter_lints/flutter.yaml
+
 analyzer:
   exclude:
-    - "backup/**"
+    - build/**
+    - supabase/**
+    - node_modules/**
+
+linter:
+  rules:
+    prefer_single_quotes: true
+    require_trailing_commas: false
+    avoid_print: true
+    prefer_const_constructors: true
+    unawaited_futures: false

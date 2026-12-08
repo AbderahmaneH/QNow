@@ -1,0 +1,59 @@
+# Supabase CLI configuration for QNow.
+# `npx supabase link --project-ref <ref>` then `npx supabase db push` applies the
+# migrations. `npx supabase config push` copies the [auth] settings below
+# (including the password-reset email) to the hosted project.
+project_id = "qnow"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[realtime]
+enabled = true
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "https://abderahmaneh.github.io/my-portfolio/work/qnow/"
+additional_redirect_urls = []
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+refresh_token_reuse_interval = 10
+enable_signup = true
+minimum_password_length = 8
+
+[auth.rate_limit]
+email_sent = 4
+token_verifications = 30
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+# Turn this on once a custom SMTP sender is configured: Supabase's built-in
+# mailer only sends a few emails per hour.
+enable_confirmations = false
+secure_password_change = false
+max_frequency = "1m0s"
+otp_length = 6
+otp_expiry = 3600
+
+[auth.email.template.recovery]
+subject = "Your QNow password reset code"
+content_path = "./supabase/templates/recovery.html"
+
+[functions.send-push]
+verify_jwt = false
