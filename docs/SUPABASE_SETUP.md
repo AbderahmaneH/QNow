@@ -1,243 +1,159 @@
-# Setting up Supabase and notifications for QNow
+# QNow backend: what is live and how to set it up again
 
-This guide takes you from an empty Supabase account to a working app with push
-notifications. Steps 1 to 4 give you a fully working app; step 5 adds push
-notifications for when the app is closed.
+Everything below is **already set up** on the live project. This page records
+what exists, how to check it, and how to rebuild it from scratch.
 
-Everything QNow needs lives in this repository:
-
-| What | Where |
+| Piece | Where |
 | --- | --- |
-| Database (tables, security rules, queue logic, notifications) | `supabase/migrations/*.sql` |
-| The same database as one file to paste | `supabase/schema.sql` (regenerate with `npm run db:schema`) |
-| Demo data (3 businesses in Algiers, 3 customers) | `supabase/seed.sql` |
-| Push sender (Edge Function) | `supabase/functions/send-push/index.ts` |
-| Auth settings and the password-reset email | `supabase/config.toml`, `supabase/templates/recovery.html` |
-| Database tests | `supabase/tests/*.test.sql`, run with `npm run db:test` |
+| Supabase project | `QNow`, ref `drkjmzbsvfnmwbwrddmk`, Frankfurt, Free plan |
+| Firebase project | `qnow-77ce4` (Android app `com.qnow.app`, Spark plan) |
+| Website | <https://qnow-77ce4.web.app> (Firebase Hosting, files in `website/`) |
+| APK downloads | Supabase Storage, public bucket `downloads` (`qnow.apk`, `qnow-armv7.apk`) |
+| Database | `supabase/migrations/*.sql` (all in one file: `supabase/schema.sql`) |
+| Push sender | Edge Function `send-push` (`supabase/functions/send-push/index.ts`) |
+| Demo data | `supabase/seed.sql` (loaded on the live project) |
+| Database tests | `npm run db:test` (67 checks, runs on PGlite, no Docker) |
 
----
+The app reads the project URL and publishable key from `lib/core/config.dart`
+(defaults), so a plain `flutter run` talks to the live project. Use
+`--dart-define-from-file=env/qnow.env` to point a build somewhere else.
 
-## 1. Create the project
+## Demo accounts
 
-1. Go to <https://supabase.com/dashboard> and create a **new project** (the free
-   plan is enough). Region: **Central EU (Frankfurt)** is the closest to Algeria.
-2. Keep the database password somewhere safe.
-3. Note the **project ref**: the `xxxxxxxx` in `https://xxxxxxxx.supabase.co`.
+Password for all: `qnow-demo-2026`
 
-> The free plan allows two active projects. If you already have two (for
-> example Rendeza and codm-hub), pause or delete one first in
-> *Project settings > General*.
+| Email | Role |
+| --- | --- |
+| `owner.pharmacie@qnow.test` | Business: Pharmacie El Amel (Bab Ezzouar), 1 queue |
+| `owner.poste@qnow.test` | Business: Bureau de poste (Alger Centre), 2 queues |
+| `owner.barber@qnow.test` | Business: Barber Shop (Hydra), 1 queue |
+| `yacine@qnow.test`, `sara@qnow.test`, `amine@qnow.test` | Customers already in some queues |
 
-## 2. Create the database
+Delete them before real users arrive (Authentication > Users).
 
-Pick **one** of the two ways.
+## How things work
 
-### Option A: paste one file (simplest)
-
-1. Open *SQL Editor > New query*.
-2. Paste the whole content of `supabase/schema.sql` and click **Run**.
-   It should finish with "Success. No rows returned".
-3. Optional demo data: new query, paste `supabase/seed.sql`, Run. Every demo
-   account uses the password `qnow-demo-2026`:
-   `owner.pharmacie@qnow.test`, `owner.poste@qnow.test`, `owner.barber@qnow.test`
-   (businesses) and `yacine@qnow.test`, `sara@qnow.test`, `amine@qnow.test`
-   (customers). Delete them before real users arrive.
-
-Then set the Auth options by hand (Option B does this for you):
-
-- *Authentication > Sign In / Providers > Email*: keep **Email** enabled and turn
-  **Confirm email off** for now. Supabase's built-in mailer only sends a few
-  emails an hour; turn confirmation back on once you add your own SMTP sender
-  (*Authentication > Emails > SMTP Settings*).
-- *Authentication > Sign In / Providers > Email*: **Minimum password length: 8**.
-- *Authentication > Emails > Templates > Reset password*: replace the body with
-  the content of `supabase/templates/recovery.html`. The app resets passwords
-  with a **6-digit code**, so the email must contain `{{ .Token }}`.
-
-### Option B: Supabase CLI
-
-From the repository folder (Node.js installed):
-
-```bash
-npm install
-npx supabase login
-npx supabase link --project-ref YOUR_PROJECT_REF
-npx supabase db push          # applies supabase/migrations
-npx supabase config push      # auth settings + reset-password email
-```
-
-> **Careful:** this folder may still be linked to the old **Rendeza** project
-> (`supabase/.temp/project-ref`). `supabase link` replaces that link; check the
-> ref it prints before running `db push`.
-
-Demo data with the CLI: paste `supabase/seed.sql` in the SQL editor (the CLI
-only seeds local databases).
-
-## 3. Connect the app
-
-1. *Project settings > API Keys*: copy the **publishable key** (`sb_publishable_...`).
-   The legacy `anon` key also works. Never put the `service_role`/secret key in the app.
-2. Copy `env/qnow.env.example` to `env/qnow.env` and fill in:
-
-   ```
-   SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
-   SUPABASE_ANON_KEY=sb_publishable_...
-   ```
-
-3. Run it: `flutter run --dart-define-from-file=env/qnow.env`
-   (or pick the **QNow** launch configuration in VS Code).
-
-## 4. Check that it works
-
-- Sign up as a business (or `owner.pharmacie@qnow.test`), create a queue.
-- On a second phone/emulator, sign up as a customer and join it.
-- The business sees the person appear instantly; **Call** / **Serve** moves the line,
-  and the customer's `#position` updates live.
-- With the app open, the customer gets "Almost your turn" when 2 people or fewer
-  are ahead, and "It's your turn!" when called. These are delivered through
-  Supabase Realtime, so they already work without Firebase.
-
-## 5. Push notifications when the app is closed
-
-Push goes **database → Edge Function → Firebase Cloud Messaging → phone**.
-
-### 5.1 Firebase (Android)
-
-1. <https://console.firebase.google.com>: open your project (the old one was
-   `mobdev-574e5`) or create one. Analytics is not needed.
-2. *Project settings > General > Your apps > Add app > Android*.
-   **Package name: `com.qnow.app`** (the app's id changed from the old
-   `com.example.lab3c1`, so the old `google-services.json` no longer matches).
-3. Download `google-services.json` and put it in `android/app/`.
-   It is git-ignored. The build picks it up automatically.
-4. *Project settings > Service accounts > Generate new private key*. This
-   downloads a JSON file. **Keep it secret**: it can send pushes to all your users.
-
-### 5.2 Edge Function and its secrets
-
-Make up a long random string for the webhook secret, for example:
-
-```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-```
-
-Then (CLI linked to the project as in step 2B):
-
-```bash
-# bash / Git Bash
-npx supabase secrets set PUSH_WEBHOOK_SECRET=PASTE_RANDOM_STRING
-npx supabase secrets set FCM_SERVICE_ACCOUNT="$(cat path/to/service-account.json)"
-npx supabase functions deploy send-push --no-verify-jwt
-```
-
-```powershell
-# PowerShell
-npx supabase secrets set PUSH_WEBHOOK_SECRET=PASTE_RANDOM_STRING
-npx supabase secrets set "FCM_SERVICE_ACCOUNT=$(Get-Content path\to\service-account.json -Raw)"
-npx supabase functions deploy send-push --no-verify-jwt
-```
-
-Without the CLI: *Edge Functions > Deploy a new function > Via editor*, name it
-`send-push`, paste `supabase/functions/send-push/index.ts`, and turn **Verify JWT
-off** in its settings. Add the two secrets under *Edge Functions > Secrets*.
-
-### 5.3 Tell the database where the function is
-
-SQL Editor, replace the two values and run once:
-
-```sql
-select vault.create_secret('https://YOUR_PROJECT_REF.supabase.co/functions/v1', 'qnow_functions_url');
-select vault.create_secret('PASTE_RANDOM_STRING', 'qnow_push_secret');  -- same as PUSH_WEBHOOK_SECRET
-```
-
-To change a value later: `select vault.update_secret((select id from vault.secrets where name = 'qnow_push_secret'), 'NEW_VALUE');`
-
-### 5.4 Test it
-
-1. Rebuild and install the app (so it includes `google-services.json`), sign in,
-   and allow notifications when asked.
-2. Find your user id: `select id, email from auth.users;`
-3. Send yourself a test, then close the app:
-
-   ```sql
-   insert into public.notifications (user_id, kind, title, body)
-   values ('YOUR-USER-ID', 'your_turn', 'Test from QNow', 'Push works!');
-   ```
-
-4. Check the result:
-
-   ```sql
-   select id, push_status, push_error from public.notifications order by id desc limit 5;
-   ```
-
-| `push_status` / `push_error` | Meaning | Fix |
-| --- | --- | --- |
-| `sent` | Delivered to FCM | |
-| `skipped` / `no registered device` | The phone never registered a token | App built without `google-services.json`, or notifications were refused; sign out and in again |
-| `skipped` / `push not configured` | Vault secrets missing | Step 5.3 |
-| `skipped` / `FCM_SERVICE_ACCOUNT secret missing` | Function secret missing | Step 5.2 |
-| `failed` / `oauth 400 ...` | The service-account JSON is wrong | Re-create the key, set the secret again |
-| `failed` / `SenderId mismatch` | `google-services.json` and the service account come from different Firebase projects | Use the same project for both |
-| stays `pending` | The function was not reached | Check the URL in Vault, *Edge Functions > send-push > Logs*, and that Verify JWT is off |
-
-## How notifications work
+### Notifications
 
 ```
 customer joins / business taps Call, Serve, Remove, Close
-        │  (RPC in supabase/migrations/..._queue_logic.sql, row-locked)
+        │  (database functions, row-locked)
         ▼
 public.notifications  ←─ text already in the customer's language (en/fr/ar)
-        │
-        ├── Realtime ──► the app (open): banner + system notification
-        │
-        └── trigger _dispatch_push ──pg_net──► Edge Function send-push
-                                                  │ FCM HTTP v1
-                                                  ▼
-                                            phone (app closed)
+        ├── Realtime ──► the open app: banner + system notification
+        └── trigger _dispatch_push ──pg_net──► Edge Function send-push ──FCM HTTP v1──► phone
 ```
 
-Alerts a customer gets:
+Customers get **Almost your turn** (2 people or fewer ahead), **It's your turn!**
+(business taps Call/Next) and **Removed / Turn missed / Queue closed**.
 
-- **Almost your turn**: once, when 2 people or fewer are ahead (only after the line moved).
-- **It's your turn!**: when the business taps *Call* / *Next*.
-- **Removed / Turn missed / Queue closed**: when the business removes them, marks
-  a no-show, closes or deletes the queue.
+Configuration (all set):
 
-A customer can mute alerts for one place in line ("We'll notify you" switch).
-Pushes are skipped for muted entries and walk-ins, but they stay in the in-app inbox.
+- Edge Function `send-push`, deployed with **Verify JWT off**.
+- Function secrets: `PUSH_WEBHOOK_SECRET` (random) and `FCM_SERVICE_ACCOUNT`
+  (the `qnow-77ce4` Firebase Admin SDK key, one line of JSON).
+- Vault secrets: `qnow_functions_url` = `https://drkjmzbsvfnmwbwrddmk.supabase.co/functions/v1`,
+  `qnow_push_secret` = same value as `PUSH_WEBHOOK_SECRET`, `qnow_anon_key` = publishable key.
+- `android/app/google-services.json` from `qnow-77ce4` (git-ignored, present on this PC).
 
-## What changed from the old database
+Check delivery:
 
-The old project kept users in a `users` table with **plaintext passwords**, had
-no row level security (anyone with the public key could read or delete every
-table), deleted queues from the phone after 24 hours, and re-numbered positions
-with one request per person. The new database:
-
-- uses **Supabase Auth** for accounts; `profiles` and `businesses` are created by
-  a trigger at sign-up, and passwords never touch our tables;
-- has **row level security on every table**: customers only see their own
-  entries, owners only their own queues' entries, and nobody can write
-  `queue_entries` directly;
-- moves every queue action into **database functions that lock the queue row**,
-  so two people joining at the same moment cannot get the same place or overfill
-  a queue, and a double tap on *Serve* does nothing;
-- computes **positions from ticket numbers** (no re-numbering), and keeps live
-  counters (`waiting_count`, `now_serving`, measured `minutes_per_person`,
-  `avg_wait_minutes`, `served_today`) on each queue for the realtime screens;
-- runs a **nightly clean-up** with pg_cron (stale entries become no-shows,
-  history older than 30 days is deleted, ticket numbers restart);
-- supports **account deletion** (required by Google Play).
-
-The old data cannot be carried over safely (the passwords were stored in clear
-text), so start from a fresh project. The Express server in `backend/` (on
-Render) is no longer needed and was removed.
-
-## Running the database tests locally
-
-No Docker needed: the tests run on an in-memory Postgres (PGlite).
-
-```bash
-npm install
-npm run db:test        # 67 checks: privileges, RLS, the whole queue and notification flow
-npm run db:seed:check  # applies the seed and prints the queues
+```sql
+select id, kind, push_status, push_error from public.notifications order by id desc limit 10;
 ```
+
+| `push_status` / `push_error` | Meaning |
+| --- | --- |
+| `sent` | FCM accepted it |
+| `skipped` / `no registered device` | That user's phone never registered (notifications refused, or app built without `google-services.json`) |
+| `skipped` / `push not configured` | Vault secrets missing |
+| `failed` / `...not a valid FCM registration token` | Stale token; it is deleted automatically |
+| stays `pending` | Function not reached: check Vault URL, Verify JWT off, function logs |
+
+### Password reset
+
+The free plan can't customise auth emails without your own SMTP server, so the
+app uses Supabase's default **Reset password** email. Its link redirects to
+`com.qnow.app://reset-callback`, which opens the app on the phone (registered in
+`AndroidManifest.xml` / `Info.plist`, allowed in Auth > URL Configuration). The
+app then shows "Choose a new password". The link must be opened on the phone
+that asked for it.
+
+Email confirmation is **off** (Supabase's built-in mailer sends only a few emails
+an hour). To turn it on: add an SMTP sender (Authentication > Emails > SMTP),
+then set `enable_confirmations = true` in `supabase/config.toml` and run
+`npx supabase config push`.
+
+### Staying awake on the free plan
+
+Supabase pauses Free projects after about a week without real requests. Two
+pg_cron jobs run in the database:
+
+| Job | When | What |
+| --- | --- | --- |
+| `qnow-keep-alive` | every 4 hours | calls this project's own REST API (`rpc/public_stats`) through the public gateway, like the app does |
+| `qnow-nightly-maintenance` | 02:30 UTC | stale entries become no-shows, history older than 30 days deleted, ticket numbers reset |
+
+Check them:
+
+```sql
+select jobname, schedule from cron.job;
+select status_code, created from net._http_response order by id desc limit 5;  -- keep-alive answers (200)
+```
+
+If a pause ever happens anyway, restore it from the dashboard (one click).
+
+### Website and APK
+
+- Website: static files in `website/`, deployed with `firebase deploy --only hosting`.
+  It shows live numbers from `public_stats()` (aggregate counts only).
+- Firebase Hosting on the free plan refuses `.apk` files, so the APKs live in the
+  public Supabase Storage bucket `downloads`.
+- `bash tools/publish.sh` rebuilds the release APKs, uploads them and redeploys the site
+  (`--site` for the site only).
+
+## Rebuilding from scratch
+
+1. **Supabase project.** New project (Frankfurt). Then either paste
+   `supabase/schema.sql` in the SQL Editor, or:
+   ```bash
+   npm install
+   npx supabase login
+   npx supabase link --project-ref NEW_REF
+   npx supabase db push
+   npx supabase config push      # auth settings, redirect URLs
+   ```
+   Optional demo data: run `supabase/seed.sql` in the SQL Editor.
+2. **Firebase.** In the Firebase console add an Android app `com.qnow.app`, put its
+   `google-services.json` in `android/app/`, then *Project settings > Service
+   accounts > Generate new private key*.
+3. **Function and secrets.**
+   ```bash
+   npx supabase secrets set PUSH_WEBHOOK_SECRET=LONG_RANDOM_STRING
+   npx supabase secrets set FCM_SERVICE_ACCOUNT="$(cat service-account.json)"
+   npx supabase functions deploy send-push --no-verify-jwt
+   ```
+4. **Vault** (SQL Editor):
+   ```sql
+   select vault.create_secret('https://NEW_REF.supabase.co/functions/v1', 'qnow_functions_url');
+   select vault.create_secret('LONG_RANDOM_STRING', 'qnow_push_secret');
+   select vault.create_secret('sb_publishable_...', 'qnow_anon_key');
+   ```
+5. **App.** Update the defaults in `lib/core/config.dart` (or use `env/qnow.env`).
+6. **Downloads bucket** (SQL Editor), then `bash tools/publish.sh`:
+   ```sql
+   insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+   values ('downloads', 'downloads', true, 52428800, array['application/vnd.android.package-archive']);
+   ```
+
+## Database design in short
+
+- Accounts in **Supabase Auth**; `profiles` and `businesses` are created by a trigger at sign-up.
+- **Row level security** everywhere: customers see their own entries, owners their own
+  queues' entries; nobody writes `queue_entries` directly.
+- Every queue action is a **database function that locks the queue row** (join, leave,
+  call, serve, remove, walk-ins, close), so tickets, capacity and "one place per person"
+  hold under concurrent use.
+- Positions come from ticket numbers; each queue keeps live counters (`waiting_count`,
+  `now_serving`, measured `minutes_per_person`, `avg_wait_minutes`, `served_today`).
+- Account deletion is built in (required by Google Play).

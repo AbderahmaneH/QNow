@@ -28,8 +28,8 @@ port = 54323
 
 [auth]
 enabled = true
-site_url = "https://abderahmaneh.github.io/my-portfolio/work/qnow/"
-additional_redirect_urls = []
+site_url = "https://qnow-77ce4.web.app"
+additional_redirect_urls = ["com.qnow.app://reset-callback", "com.qnow.app://login-callback"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 refresh_token_reuse_interval = 10
@@ -51,9 +51,9 @@ max_frequency = "1m0s"
 otp_length = 6
 otp_expiry = 3600
 
-[auth.email.template.recovery]
-subject = "Your QNow password reset code"
-content_path = "./supabase/templates/recovery.html"
+# Custom email templates need your own SMTP sender on the free plan. The app
+# uses the default "Reset password" email: its link opens the app
+# (com.qnow.app://reset-callback) where the user picks a new password.
 
 [functions.send-push]
 verify_jwt = false

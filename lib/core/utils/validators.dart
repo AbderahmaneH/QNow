@@ -36,12 +36,6 @@ abstract final class Validators {
     return 'v_phone';
   }
 
-  static String? otp(String? v) {
-    final s = (v ?? '').trim();
-    if (s.isEmpty) return 'v_required';
-    return RegExp(r'^\d{6,10}$').hasMatch(s) ? null : 'v_code';
-  }
-
   static String? intInRange(String? v, int min, int max) {
     final n = int.tryParse((v ?? '').trim());
     if (n == null) return 'v_number';

@@ -3,6 +3,8 @@
 **Skip the line, keep your place.** Virtual queues for businesses and their
 customers, in English, French and Arabic, synced live on Supabase.
 
+Website and Android download: <https://qnow-77ce4.web.app>
+
 A business opens queues for its counters, sees the waiting list update live and
 serves people one by one, adding walk-ins by hand. Customers find queues nearby
 on a map, join from their phone, watch their place move and get a notification
@@ -32,7 +34,7 @@ when their turn is near.
 - Business profile with category and a map location picker
 
 **Everyone**
-- Email sign-up, password reset with a 6-digit code, change password, delete account
+- Email sign-up, password reset by email link that opens the app, change password, delete account
 - English, French and Arabic (right to left), switchable at any time
 
 ## How it is built
@@ -62,6 +64,7 @@ lib/
     notifications/             inbox
     account/                   profile, language, help, legal pages
     location/                  map picker
+website/                       presentation site (Firebase Hosting)
 supabase/
   migrations/                  the database (schema.sql = all of them in one file)
   functions/send-push/         FCM sender
@@ -72,14 +75,20 @@ test/                          unit tests + screen renders (docs/screenshots)
 
 ## Run it
 
-1. Set up Supabase: [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md) (about 10 minutes).
-2. `cp env/qnow.env.example env/qnow.env` and fill in your project URL and publishable key.
-3. `flutter pub get`
-4. `flutter run --dart-define-from-file=env/qnow.env`
+```bash
+flutter pub get
+flutter run
+```
 
-Push notifications when the app is closed need `android/app/google-services.json`
-from Firebase (step 5 of the setup guide). Without it the app still runs and
-shows alerts while it is open.
+That's all: the app talks to the live Supabase project (defaults in
+`lib/core/config.dart`), and push notifications use `android/app/google-services.json`
+(git-ignored; download it from the `qnow-77ce4` Firebase project on a new machine).
+Demo accounts and how the backend is set up: [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
+
+To use another Supabase project: `cp env/qnow.env.example env/qnow.env`, fill it in,
+and run `flutter run --dart-define-from-file=env/qnow.env`.
+
+Publish a new version (release APKs to the website): `bash tools/publish.sh`.
 
 ## Tests
 

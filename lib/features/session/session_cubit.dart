@@ -10,7 +10,8 @@ import '../../data/repositories/auth_repository.dart';
 import '../../data/repositories/notification_repository.dart';
 import '../../services/push_service.dart';
 
-enum SessionStatus { loading, signedOut, signedIn, needsBusiness, failed }
+/// [recovery]: the user opened a password reset link and must pick a new password.
+enum SessionStatus { loading, signedOut, signedIn, needsBusiness, failed, recovery }
 
 class SessionState extends Equatable {
   const SessionState({this.status = SessionStatus.loading, this.profile, this.business, this.error});
@@ -54,23 +55,48 @@ class SessionCubit extends Cubit<SessionState> {
 
   AuthRepository get auth => _auth;
 
+  bool _recovering = false;
+
   void start() {
-    _sub = _auth.authChanges.listen((event) {
-      switch (event.event) {
-        case AuthChangeEvent.initialSession:
-        case AuthChangeEvent.signedIn:
-        case AuthChangeEvent.userUpdated:
-          if (event.session == null) {
+    _sub = _auth.authChanges.listen(
+      (event) {
+        switch (event.event) {
+          case AuthChangeEvent.passwordRecovery:
+            _recovering = true;
+            emit(const SessionState(status: SessionStatus.recovery));
+          case AuthChangeEvent.initialSession:
+          case AuthChangeEvent.signedIn:
+          case AuthChangeEvent.userUpdated:
+            if (_recovering) break;
+            if (event.session == null) {
+              _signedOut();
+            } else if (_loadedFor != event.session!.user.id) {
+              _load();
+            }
+          case AuthChangeEvent.signedOut:
+            _recovering = false;
             _signedOut();
-          } else if (_loadedFor != event.session!.user.id) {
-            _load();
-          }
-        case AuthChangeEvent.signedOut:
+          default:
+            break;
+        }
+      },
+      // An expired or reused reset link lands here: fall back to the sign-in screen.
+      onError: (Object e) {
+        if (_auth.currentUser == null) {
           _signedOut();
-        default:
-          break;
-      }
-    }, onError: (Object e) => emit(SessionState(status: SessionStatus.failed, error: AppException.from(e))));
+        } else if (state.status == SessionStatus.loading) {
+          emit(SessionState(status: SessionStatus.failed, error: AppException.from(e)));
+        }
+      },
+    );
+  }
+
+  /// Finishes a reset-link flow: saves the new password and opens the app.
+  Future<void> finishRecovery(String newPassword) async {
+    await _auth.setNewPassword(newPassword);
+    _recovering = false;
+    _loadedFor = null;
+    await _load();
   }
 
   void _signedOut() {

@@ -15,17 +15,18 @@ select is_empty(
   'anon has no table privileges'
 );
 
-select is_empty(
-  $$ select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+select set_eq(
+  $$ select p.proname::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute') $$,
-  'anon cannot execute any function'
+  array['public_stats'],
+  'anon can only read the public, aggregate stats'
 );
 
 select set_eq(
   $$ select p.proname::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'public' and has_function_privilege('authenticated', p.oid, 'execute') $$,
   array['add_walk_in', 'browse_queues', 'call_entry', 'call_next', 'close_queue', 'delete_my_account',
-        'join_queue', 'leave_queue', 'my_business_id', 'my_entries', 'owns_queue',
+        'join_queue', 'leave_queue', 'my_business_id', 'my_entries', 'owns_queue', 'public_stats',
         'register_device_token', 'remove_entry', 'serve_entry', 'set_entry_notify',
         'unregister_device_token'],
   'signed-in users can call exactly the app RPCs'

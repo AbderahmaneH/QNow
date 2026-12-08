@@ -13,6 +13,7 @@ import 'data/repositories/auth_repository.dart';
 import 'data/repositories/business_repository.dart';
 import 'data/repositories/customer_repository.dart';
 import 'data/repositories/notification_repository.dart';
+import 'features/auth/forgot_password_page.dart';
 import 'features/auth/welcome_page.dart';
 import 'features/business/business_home_page.dart';
 import 'features/business/business_setup_page.dart';
@@ -109,6 +110,8 @@ class AuthGate extends StatelessWidget {
             return const _Splash();
           case SessionStatus.signedOut:
             return const WelcomePage();
+          case SessionStatus.recovery:
+            return const NewPasswordPage();
           case SessionStatus.failed:
             return _SessionError(state: state);
           case SessionStatus.needsBusiness:

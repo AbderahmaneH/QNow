@@ -59,7 +59,12 @@ class AuthRepository {
         }..removeWhere((_, v) => v == null),
       );
     }
-    final res = await _client.auth.signUp(email: email.trim().toLowerCase(), password: password, data: data);
+    final res = await _client.auth.signUp(
+      email: email.trim().toLowerCase(),
+      password: password,
+      data: data,
+      emailRedirectTo: 'com.qnow.app://login-callback',
+    );
     // An existing confirmed email comes back as a user without identities.
     if (res.user != null && (res.user!.identities?.isEmpty ?? false)) {
       throw const AppException('email_taken');
@@ -114,16 +119,20 @@ class AuthRepository {
     await _client.auth.updateUser(UserAttributes(password: newPassword));
   });
 
-  /// Emails a 6-digit code (see supabase/templates/recovery.html).
-  Future<void> sendResetCode(String email) => _guard(() async {
-    await _client.auth.resetPasswordForEmail(email.trim().toLowerCase());
+  /// Deep link the reset email opens (registered in AndroidManifest/Info.plist
+  /// and allowed in Supabase Auth > URL Configuration).
+  static const resetRedirect = 'com.qnow.app://reset-callback';
+
+  /// Emails a reset link. Opened on this phone, it brings the user back into
+  /// the app (AuthChangeEvent.passwordRecovery) to choose a new password.
+  Future<void> sendResetLink(String email) => _guard(() async {
+    await _client.auth.resetPasswordForEmail(email.trim().toLowerCase(), redirectTo: resetRedirect);
   });
 
-  Future<void> resetWithCode({required String email, required String code, required String newPassword}) =>
-      _guard(() async {
-        await _client.auth.verifyOTP(email: email.trim().toLowerCase(), token: code.trim(), type: OtpType.recovery);
-        await _client.auth.updateUser(UserAttributes(password: newPassword));
-      });
+  /// Sets the password of the signed-in user (after a reset link).
+  Future<void> setNewPassword(String password) => _guard(() async {
+    await _client.auth.updateUser(UserAttributes(password: password));
+  });
 
   Future<void> deleteAccount() => _guard(() async {
     await _client.rpc('delete_my_account');

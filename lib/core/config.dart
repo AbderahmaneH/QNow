@@ -1,9 +1,17 @@
-/// Build-time configuration, passed with
+/// Build-time configuration. Plain `flutter run` uses the QNow project below;
+/// point a build at another project with
 ///   flutter run --dart-define-from-file=env/qnow.env
-/// Only public values belong here (they are compiled into the app).
+/// Only public values belong here (they are compiled into the app): the
+/// publishable key is safe to ship, row level security protects the data.
 abstract final class AppConfig {
-  static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-  static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+  static const supabaseUrl = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'https://drkjmzbsvfnmwbwrddmk.supabase.co',
+  );
+  static const supabaseAnonKey = String.fromEnvironment(
+    'SUPABASE_ANON_KEY',
+    defaultValue: 'sb_publishable_6HB4uWxtq7Z_4x6U0wpjaw_EfNXjRKJ',
+  );
 
   /// Map tiles. CARTO's light basemap matches the app's look; any XYZ URL works.
   static const mapTilesUrl = String.fromEnvironment(

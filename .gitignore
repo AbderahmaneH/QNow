@@ -63,3 +63,6 @@ key.properties
 /windows/
 /web/
 /booking-web/
+
+.firebase/
+firebase-debug.log

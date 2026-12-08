@@ -162,7 +162,9 @@ class AccountPage extends StatelessWidget {
                 _Tile(
                   icon: Icons.translate_rounded,
                   title: L10n.languageNames[code]!,
-                  trailing: context.lang == code ? const Icon(Icons.check_rounded, color: QColors.teal) : const SizedBox.shrink(),
+                  trailing: context.lang == code
+                      ? const Icon(Icons.check_rounded, color: QColors.teal)
+                      : const SizedBox.shrink(),
                   onTap: () => context.read<LocaleCubit>().set(code),
                 ),
             ],

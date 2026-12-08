@@ -60,13 +60,16 @@ const stringsFr = <String, String>{
   'confirm_email_title': 'Vérifiez votre boîte mail',
   'confirm_email_body': 'Nous avons envoyé un lien de confirmation à {email}. Ouvrez-le, puis connectez-vous.',
   'reset_title': 'Réinitialiser le mot de passe',
-  'reset_body': 'Saisissez l\'e-mail de votre compte. Nous vous enverrons un code à 6 chiffres.',
-  'reset_code_body': 'Saisissez le code envoyé à {email} et choisissez un nouveau mot de passe.',
-  'send_code': 'Envoyer le code',
-  'reset_code': 'Code à 6 chiffres',
-  'reset_code_sent': 'Code envoyé. Vérifiez vos e-mails.',
+  'reset_body':
+      'Saisissez l\'e-mail de votre compte. Nous vous enverrons un lien : ouvrez-le sur ce téléphone pour choisir un nouveau mot de passe.',
+  'reset_link_sent': 'Vérifiez vos e-mails',
+  'reset_link_body':
+      'Nous avons envoyé un lien à {email}. Ouvrez-le sur ce téléphone et QNow s\'ouvrira pour définir un nouveau mot de passe.',
+  'send_link': 'Envoyer le lien',
+  'resend_link': 'Renvoyer le lien',
+  'new_password_title': 'Nouveau mot de passe',
+  'new_password_body': 'Au moins 8 caractères. Vous restez connecté sur ce téléphone.',
   'reset_password': 'Définir le mot de passe',
-  'resend_code': 'Renvoyer un code',
   'password_updated': 'Mot de passe mis à jour',
   'session_error_title': 'Impossible de charger votre compte',
 
@@ -284,7 +287,6 @@ const stringsFr = <String, String>{
   'v_password_short': 'Au moins 8 caractères',
   'v_password_match': 'Les mots de passe ne correspondent pas',
   'v_phone': 'Numéro invalide, ex. 0550 12 34 56',
-  'v_code': 'Saisissez le code reçu par e-mail',
   'v_number': 'Saisissez un nombre',
   'v_range': 'Valeur hors limites',
 
