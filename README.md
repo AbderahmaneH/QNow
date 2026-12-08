@@ -96,8 +96,9 @@ flowchart LR
 - Notifications are written in the customer's language by the database, pushed
   by an Edge Function through FCM, and also delivered over Realtime while the app
   is open.
-- A nightly job cleans up stale entries and old history; another keeps the
-  free-tier project awake.
+- A nightly job cleans up stale entries and old history. The free-tier project
+  is kept awake by a pg_cron self-ping every 4 hours and a GitHub Actions ping
+  every 6 hours.
 
 ## Tech
 

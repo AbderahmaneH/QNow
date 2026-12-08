@@ -87,21 +87,41 @@ then set `enable_confirmations = true` in `supabase/config.toml` and run
 ### Staying awake on the free plan
 
 Supabase pauses Free projects after about a week without real requests. Two
-pg_cron jobs run in the database:
+independent pings keep it awake, plus normal app and website traffic:
+
+| What | When | How |
+| --- | --- | --- |
+| `qnow-keep-alive` (pg_cron) | every 4 hours | the database calls its own REST API (`rpc/public_stats`) through the public gateway |
+| GitHub Actions `Keep Supabase awake` | every 6 hours | `.github/workflows/keep-alive.yml` calls the same endpoint from outside, and re-enables itself so GitHub never switches it off for inactivity |
+
+Other scheduled jobs:
 
 | Job | When | What |
 | --- | --- | --- |
-| `qnow-keep-alive` | every 4 hours | calls this project's own REST API (`rpc/public_stats`) through the public gateway, like the app does |
-| `qnow-nightly-maintenance` | 02:30 UTC | stale entries become no-shows, history older than 30 days deleted, ticket numbers reset |
+| `qnow-nightly-maintenance` | 02:30 UTC daily | stale entries become no-shows, history older than 30 days deleted, ticket numbers reset |
+| `qnow-cron-housekeeping` | 03:45 UTC Sundays | keeps one week of cron run history |
 
 Check them:
 
 ```sql
-select jobname, schedule from cron.job;
+select jobname, schedule, active from cron.job;
+select j.jobname, d.status, d.start_time from cron.job_run_details d
+  join cron.job j using (jobid) order by d.start_time desc limit 10;
 select status_code, created from net._http_response order by id desc limit 5;  -- keep-alive answers (200)
 ```
 
-If a pause ever happens anyway, restore it from the dashboard (one click).
+The GitHub workflow runs from the default branch (`main`). Its runs are under
+the repository's *Actions* tab; *Run workflow* triggers one by hand.
+
+If a pause ever happens anyway, restore the project from the dashboard (one click).
+
+### Map
+
+The map uses CARTO's light basemap (OpenStreetMap data): **no API key is needed**,
+and addresses come from the phone's built-in geocoder. CARTO's free tiles are meant
+for non-commercial use; for a commercial launch, create a free MapTiler (or similar)
+key and build with
+`--dart-define=MAP_TILES_URL=https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}@2x.png?key=YOUR_KEY`.
 
 ### Website and APK
 
