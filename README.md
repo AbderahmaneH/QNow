@@ -1,77 +1,114 @@
-# QNow
+<p align="center">
+  <img src="docs/images/banner.png" alt="QNow: skip the line, keep your place" width="100%">
+</p>
 
-**Skip the line, keep your place.** Virtual queues for businesses and their
-customers, in English, French and Arabic, synced live on Supabase.
+<p align="center">
+  <a href="https://qnow-77ce4.web.app"><b>Website</b></a> ·
+  <a href="https://drkjmzbsvfnmwbwrddmk.supabase.co/storage/v1/object/public/downloads/qnow.apk?download=qnow.apk"><b>Download the Android app</b></a> ·
+  <a href="https://abderahmaneh.github.io/my-portfolio/work/qnow/"><b>Case study</b></a>
+</p>
 
-Website and Android download: <https://qnow-77ce4.web.app>
+<p align="center">
+  <img alt="Flutter" src="https://img.shields.io/badge/Flutter-3.38-02569B?logo=flutter&logoColor=white">
+  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres%20·%20Auth%20·%20Realtime-3ECF8E?logo=supabase&logoColor=white">
+  <img alt="Firebase Cloud Messaging" src="https://img.shields.io/badge/Push-Firebase%20Cloud%20Messaging-FFCA28?logo=firebase&logoColor=black">
+  <img alt="Languages" src="https://img.shields.io/badge/Languages-English%20·%20Français%20·%20العربية-2BB0A3">
+  <img alt="Android" src="https://img.shields.io/badge/Android-7%2B-3DDC84?logo=android&logoColor=white">
+</p>
 
-A business opens queues for its counters, sees the waiting list update live and
-serves people one by one, adding walk-ins by hand. Customers find queues nearby
-on a map, join from their phone, watch their place move and get a notification
-when their turn is near.
+---
 
-| Joined queues | Available queues | Business: waiting list |
-| --- | --- | --- |
-| ![Joined queues](test/goldens/customer_joined.png) | ![Map of nearby queues](test/goldens/customer_available.png) | ![Waiting list](test/goldens/business_queue.png) |
+**QNow replaces the physical line.** A pharmacy, post office or barber opens a
+queue for each counter and serves people one by one. Customers find queues
+nearby on a map, join from their phone, watch their place move in real time and
+get a notification when their turn is near, so they can wait anywhere instead
+of standing in line.
 
-| Welcome | Your queues | Arabic, right to left |
-| --- | --- | --- |
-| ![Welcome](test/goldens/welcome.png) | ![Your queues](test/goldens/business_home.png) | ![Arabic](test/goldens/customer_joined_ar.png) |
+<p align="center">
+  <img src="docs/images/app-screens.png" alt="QNow screens: welcome, nearby queues on a map, your place in line, your queues, the live waiting list, and the app in Arabic" width="100%">
+</p>
 
-## Features
+## What it does
 
-**Customers**
-- Map of nearby queues with live counts, search by name or city, distance and estimated wait
-- Join up to three queues; big ticket number, people ahead, progress, estimated wait
-- "Almost your turn" and "It's your turn!" alerts (push when closed, in-app when open), mutable per queue
-- Directions and call buttons, notification inbox
+### For customers
+- **Find** queues around you on a map, with how many people are waiting and the estimated wait.
+- **Join** with one tap (up to three queues at once). Your ticket shows your number, people ahead and a progress bar.
+- **Wait anywhere.** Your position updates live as the counter serves people.
+- **Get called:** a notification when two people or fewer are ahead, and another when it's your turn. Works with the app closed.
+- Directions and a call button for each place, and an inbox of past alerts.
 
-**Businesses**
-- Several queues per business, each with capacity and a default pace
-- Live waiting list: **Call** the first person, **Serve**, get the **Next** one ready, mark no-shows, remove
-- Walk-ins added by hand, pause / close (releases everyone with a notification) / delete
-- Live numbers: waiting now, real average wait today, measured pace, served today
-- Business profile with category and a map location picker
+### For businesses
+- Several queues per business, each with its own capacity and pace.
+- A **live waiting list**: *Call* the first person, *Serve* them, get the *Next* one ready, mark no-shows, remove people.
+- **Walk-ins** without the app join the same line.
+- Honest numbers: people waiting, the real average wait of the day, the measured pace, served today.
+- Pause new arrivals, or close the queue and release everyone with a notification.
 
-**Everyone**
-- Email sign-up, password reset by email link that opens the app, change password, delete account
-- English, French and Arabic (right to left), switchable at any time
+### For everyone
+- English, French and Arabic, with a full right-to-left layout, switchable at any time.
+- Email accounts, password reset by a link that opens the app, account deletion.
 
-## How it is built
+## The website
 
-| Layer | |
+A presentation site with the APK download, in the same three languages, with a
+live counter of open queues read from the database.
+**[qnow-77ce4.web.app](https://qnow-77ce4.web.app)**
+
+| | |
 | --- | --- |
-| App | Flutter, Bloc (cubits), flutter_map (CARTO light tiles), Geolocator |
-| Backend | Supabase: Auth, Postgres with row level security, Realtime, Edge Functions, pg_cron |
-| Push | Firebase Cloud Messaging (HTTP v1) from the `send-push` Edge Function |
-| Fonts | Fraunces, Geist, Geist Mono, IBM Plex Sans Arabic (all OFL, bundled) |
+| ![Website hero: a queue ticket counting down](docs/images/website-hero.jpg) | ![Website business section](docs/images/website-business.jpg) |
+| ![The same sentence in French, English and Arabic](docs/images/website-languages.jpg) | The hero ticket counts down **#4 → #1 → "It's your turn"** while the line of people steps forward. The rest of the page walks through a visit, the business side and the install steps. Plain HTML, CSS and JavaScript, no framework. |
 
-All queue changes go through Postgres functions that lock the queue row, so
-tickets, capacity and "one place per person" hold even when many phones act at
-once. Positions come from ticket numbers; live counters on each queue drive the
-realtime screens. See [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
+## How it works
 
+```mermaid
+flowchart LR
+  subgraph Phone["Flutter app (Bloc)"]
+    C[Customer screens]
+    B[Business screens]
+  end
+  subgraph Supabase
+    A[Auth]
+    DB[(Postgres<br/>RLS + row-locked RPCs)]
+    RT[Realtime]
+    N[notifications table]
+    F[Edge Function<br/>send-push]
+    CR[pg_cron<br/>maintenance + keep-alive]
+  end
+  FCM[Firebase Cloud Messaging]
+
+  C -- join / leave --> DB
+  B -- call / serve / walk-in --> DB
+  DB -- live positions --> RT --> C & B
+  DB -- alert in the user's language --> N
+  N -- Realtime --> C
+  N -- trigger + pg_net --> F --> FCM -- push --> C
+  CR --> DB
 ```
-lib/
-  main.dart, app.dart          start-up, providers, auth gate
-  core/                        config, theme (colors, type), l10n (en/fr/ar), widgets, utils
-  data/models, repositories    Supabase access, realtime streams
-  services/                    push + local notifications, location
-  features/
-    auth/                      welcome, login, sign-up, password reset
-    customer/                  map + list, ticket cards
-    business/                  your queues, waiting list, queue form, business setup
-    notifications/             inbox
-    account/                   profile, language, help, legal pages
-    location/                  map picker
-website/                       presentation site (Firebase Hosting)
-supabase/
-  migrations/                  the database (schema.sql = all of them in one file)
-  functions/send-push/         FCM sender
-  tests/                       pgTAP tests (run on PGlite, no Docker)
-  seed.sql                     demo data
-test/                          unit tests + screen renders (docs/screenshots)
-```
+
+- **Every queue action is a Postgres function that locks the queue row**, so two
+  phones joining at the same moment can't get the same place, a queue can't
+  overfill, and a double tap on *Serve* does nothing.
+- **Row level security on every table:** customers only see their own places in
+  line, owners only their own queues. Nobody writes the waiting list directly.
+- Positions come from ticket numbers; each queue keeps live counters that the
+  screens subscribe to through Supabase Realtime.
+- Notifications are written in the customer's language by the database, pushed
+  by an Edge Function through FCM, and also delivered over Realtime while the app
+  is open.
+- A nightly job cleans up stale entries and old history; another keeps the
+  free-tier project awake.
+
+## Tech
+
+| | |
+| --- | --- |
+| App | Flutter, Bloc (cubits), flutter_map with CARTO tiles, Geolocator, flutter_local_notifications |
+| Backend | Supabase: Auth, Postgres (RLS, PL/pgSQL), Realtime, Storage, Edge Functions (Deno), pg_cron, pg_net, Vault |
+| Push | Firebase Cloud Messaging HTTP v1 |
+| Website | HTML, CSS, JavaScript on Firebase Hosting |
+| Type | Fraunces, Geist, IBM Plex Sans Arabic (all OFL) |
+| Tests | 14 unit tests, 8 rendered screens (golden tests), 67 database checks with pgTAP on PGlite |
 
 ## Run it
 
@@ -80,25 +117,48 @@ flutter pub get
 flutter run
 ```
 
-That's all: the app talks to the live Supabase project (defaults in
-`lib/core/config.dart`), and push notifications use `android/app/google-services.json`
-(git-ignored; download it from the `qnow-77ce4` Firebase project on a new machine).
-Demo accounts and how the backend is set up: [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
+The app talks to the live Supabase project out of the box (public defaults in
+`lib/core/config.dart`). Push notifications need `android/app/google-services.json`
+from the Firebase project, which is not committed.
 
-To use another Supabase project: `cp env/qnow.env.example env/qnow.env`, fill it in,
-and run `flutter run --dart-define-from-file=env/qnow.env`.
+Demo accounts (password `qnow-demo-2026`):
 
-Publish a new version (release APKs to the website): `bash tools/publish.sh`.
+| Email | Role |
+| --- | --- |
+| `owner.pharmacie@qnow.test` | Business: Pharmacie El Amel, with a live waiting list |
+| `owner.poste@qnow.test`, `owner.barber@qnow.test` | Businesses |
+| `yacine@qnow.test`, `sara@qnow.test`, `amine@qnow.test` | Customers already in queues |
+
+Setting up your own backend from scratch: **[docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md)**.
 
 ## Tests
 
 ```bash
 flutter analyze
-flutter test test/unit_test.dart                         # validators, translations, models, errors
-flutter test test/screens_test.dart --update-goldens     # re-render the screenshots in test/goldens
-npm install && npm run db:test                           # 67 database checks (PGlite + pgTAP)
+flutter test                                   # unit tests + screen renders (test/goldens)
+npm install && npm run db:test                 # database: privileges, RLS, the whole queue and notification flow
+```
+
+## Project layout
+
+```
+lib/
+  core/            theme, translations (en/fr/ar), shared widgets, validators
+  data/            models and repositories (Supabase + Realtime)
+  services/        push and local notifications, location
+  features/        auth, customer, business, notifications, account, map picker
+supabase/
+  migrations/      the database (schema.sql = all migrations in one file)
+  functions/       send-push Edge Function
+  tests/           pgTAP tests
+  seed.sql         demo data
+website/           presentation site
+test/              unit tests and screen renders
+tools/             database test runner, publish script
 ```
 
 ## Team
 
-Started as an ENSIA project by a team of four (2025–2026). Rebuilt as QNow 2.0.
+QNow started as a mobile development project at **ENSIA** (Algiers) by a team of
+four students in 2025–2026. The main contributor and the author of QNow 2.0 is
+[Abderrahmane Hababela](https://abderahmaneh.github.io/my-portfolio/).
