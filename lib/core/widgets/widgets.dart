@@ -549,7 +549,7 @@ class Wordmark extends StatelessWidget {
   }
 }
 
-/// "Français · English · العربية" card with the Arabic "طابوري" signature.
+/// "Français · English · العربية" language switch.
 class LanguageStrip extends StatelessWidget {
   const LanguageStrip({super.key, required this.current, required this.onSelected});
   final String current;
@@ -561,6 +561,8 @@ class LanguageStrip extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
       child: Row(
         children: [
+          const Icon(Icons.translate_rounded, size: 19, color: QColors.inkSoft),
+          const SizedBox(width: 12),
           Expanded(
             child: Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -583,11 +585,6 @@ class LanguageStrip extends StatelessWidget {
                 ],
               ],
             ),
-          ),
-          Text(
-            'طابوري',
-            textDirection: TextDirection.rtl,
-            style: QText.title.copyWith(fontFamily: QFonts.arabic, fontWeight: FontWeight.w500, fontSize: 20),
           ),
         ],
       ),

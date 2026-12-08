@@ -30,7 +30,7 @@
       lang_title: 'In the language you speak at the counter',
       live: (q, w) => `Right now, <b>${q}</b> ${q === 1 ? 'queue is' : 'queues are'} open on QNow and <b>${w}</b> ${w === 1 ? 'person is' : 'people are'} waiting in them.`,
       dl_title: 'Get QNow for Android', dl_lede: 'QNow isn’t on Google Play yet. Install it straight from here: it takes a minute.',
-      dl_size: '21 MB, for most phones made since 2017.', dl_old: 'Older phone? Get the 32-bit version', dl_qr: 'On a computer? Scan this with your phone.',
+      dl_size: '20 MB, for most phones made since 2017.', dl_old: 'Older phone? Get the 32-bit version', dl_qr: 'On a computer? Scan this with your phone.',
       i1_t: 'Download the file.', i1_d: 'Tap the button above on your phone.',
       i2_t: 'Allow the install.', i2_d: 'The first time, Android asks you to allow your browser to install apps. Allow it for this file.',
       i3_t: 'Open QNow.', i3_d: 'Create an account as a customer or as a business, and allow notifications so we can call you.',
@@ -63,7 +63,7 @@
       lang_title: 'Dans la langue que vous parlez au comptoir',
       live: (q, w) => `En ce moment, <b>${q}</b> ${q === 1 ? 'file est ouverte' : 'files sont ouvertes'} sur QNow et <b>${w}</b> ${w === 1 ? 'personne y attend' : 'personnes y attendent'}.`,
       dl_title: 'QNow pour Android', dl_lede: 'QNow n’est pas encore sur Google Play. Installez-le directement depuis cette page : c’est l’affaire d’une minute.',
-      dl_size: '21 Mo, pour la plupart des téléphones depuis 2017.', dl_old: 'Téléphone plus ancien ? Version 32 bits', dl_qr: 'Sur un ordinateur ? Scannez ceci avec votre téléphone.',
+      dl_size: '20 Mo, pour la plupart des téléphones depuis 2017.', dl_old: 'Téléphone plus ancien ? Version 32 bits', dl_qr: 'Sur un ordinateur ? Scannez ceci avec votre téléphone.',
       i1_t: 'Téléchargez le fichier.', i1_d: 'Touchez le bouton ci-dessus depuis votre téléphone.',
       i2_t: 'Autorisez l’installation.', i2_d: 'La première fois, Android vous demande d’autoriser votre navigateur à installer des applications. Autorisez-le pour ce fichier.',
       i3_t: 'Ouvrez QNow.', i3_d: 'Créez un compte client ou commerce, et autorisez les notifications pour être appelé.',
@@ -96,7 +96,7 @@
       lang_title: 'باللغة التي تتحدث بها عند الشباك',
       live: (q, w) => `الآن، عدد الطوابير المفتوحة على QNow: <b>${q}</b>، وعدد المنتظرين فيها: <b>${w}</b>.`,
       dl_title: 'QNow لأندرويد', dl_lede: 'QNow ليس على Google Play بعد. ثبّته مباشرة من هنا، الأمر لا يستغرق سوى دقيقة.',
-      dl_size: '21 ميغابايت، لمعظم الهواتف منذ 2017.', dl_old: 'هاتف قديم؟ حمّل نسخة 32 بت', dl_qr: 'على حاسوب؟ امسح هذا الرمز بهاتفك.',
+      dl_size: '20 ميغابايت، لمعظم الهواتف منذ 2017.', dl_old: 'هاتف قديم؟ حمّل نسخة 32 بت', dl_qr: 'على حاسوب؟ امسح هذا الرمز بهاتفك.',
       i1_t: 'حمّل الملف.', i1_d: 'اضغط الزر أعلاه من هاتفك.',
       i2_t: 'اسمح بالتثبيت.', i2_d: 'في المرة الأولى يطلب أندرويد السماح لمتصفحك بتثبيت التطبيقات. اسمح بذلك لهذا الملف.',
       i3_t: 'افتح QNow.', i3_d: 'أنشئ حساب زبون أو حساب محل، واسمح بالإشعارات لنتمكن من مناداتك.',
@@ -227,7 +227,7 @@
   }
   function showShot(name) {
     currentShot = name;
-    const src = `/assets/shots/${shotFor(name)}.webp`;
+    const src = `/assets/shots/${shotFor(name)}.webp?v=2`;
     if (shot.getAttribute('src') === src) return;
     if (reduceMotion) { shot.src = src; shot.alt = altFor(name); return; }
     shot.classList.add('fading');

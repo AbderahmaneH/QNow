@@ -18,6 +18,8 @@ if [[ "${1:-}" != "--site" ]]; then
   OUT=build/app/outputs/flutter-apk
   for pair in "app-arm64-v8a-release.apk:qnow.apk" "app-armeabi-v7a-release.apk:qnow-armv7.apk"; do
     src="${pair%%:*}"; dst="${pair##*:}"
+    # Storage refuses to overwrite: remove the old file first (ignore "not found").
+    npx -y supabase@latest storage rm "ss:///downloads/$dst" --remote="$REF" --yes --experimental || true
     npx -y supabase@latest storage cp "$OUT/$src" "ss:///downloads/$dst" --remote="$REF" \
       --content-type application/vnd.android.package-archive --cache-control "max-age=300" --yes --experimental
   done

@@ -8,18 +8,18 @@
   <meta name="theme-color" content="#EEF2F1">
   <meta property="og:title" content="QNow: skip the line, keep your place">
   <meta property="og:description" content="Virtual queues for businesses and their customers, in English, French and Arabic.">
-  <meta property="og:image" content="/assets/shots/customer_joined.webp">
-  <link rel="icon" href="/assets/favicon.png">
+  <meta property="og:image" content="/assets/shots/customer_joined.webp?v=2">
+  <link rel="icon" href="/assets/favicon.png?v=2">
   <link rel="preload" href="/assets/fonts/Fraunces-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/Geist-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=2">
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 
   <header class="bar">
     <a class="brand" href="#top" aria-label="QNow home">
-      <img src="/assets/logo.png" alt="" width="36" height="36">
+      <img src="/assets/logo.png?v=2" alt="" width="36" height="36">
       <span class="brand-word">Q<em>Now.</em></span>
     </a>
     <nav class="nav" aria-label="Main">
@@ -78,7 +78,7 @@
         </div>
 
         <div class="toast" id="toast">
-          <img src="/assets/logo.png" alt="" width="28" height="28">
+          <img src="/assets/logo.png?v=2" alt="" width="28" height="28">
           <div>
             <p class="toast-title" data-i18n="toast_title">It’s your turn!</p>
             <p class="toast-body" data-i18n="toast_body">Pharmacie El Amel is ready for you.</p>
@@ -93,10 +93,10 @@
       <div class="visit-grid">
         <div class="phone-sticky">
           <figure class="phone">
-            <img id="visit-shot" src="/assets/shots/customer_available.webp" width="300" height="649"
+            <img id="visit-shot" src="/assets/shots/customer_available.webp?v=2" width="300" height="649"
                  alt="QNow map of nearby queues" data-i18n-alt="alt_available">
             <div class="phone-toast" aria-hidden="true">
-              <img src="/assets/logo.png" alt="">
+              <img src="/assets/logo.png?v=2" alt="">
               <p><b data-i18n="toast_title">It’s your turn!</b><span data-i18n="toast_body2">Barber Shop is ready for you.</span></p>
             </div>
           </figure>
@@ -148,11 +148,11 @@
       </div>
       <div class="business-phones">
         <figure class="phone phone-back">
-          <img src="/assets/shots/business_home.webp" width="300" height="649" loading="lazy"
+          <img src="/assets/shots/business_home.webp?v=2" width="300" height="649" loading="lazy"
                alt="Your queues, with people waiting and the average wait" data-i18n-alt="alt_biz_home">
         </figure>
         <figure class="phone phone-front">
-          <img src="/assets/shots/business_queue.webp" width="300" height="649" loading="lazy"
+          <img src="/assets/shots/business_queue.webp?v=2" width="300" height="649" loading="lazy"
                alt="A live waiting list with Serve and Next buttons" data-i18n-alt="alt_biz_queue">
         </figure>
       </div>
@@ -182,12 +182,12 @@
           <p class="lede" data-i18n="dl_lede">QNow isn’t on Google Play yet. Install it straight from here: it takes a minute.</p>
           <div class="cta-row">
             <a class="btn" href="https://drkjmzbsvfnmwbwrddmk.supabase.co/storage/v1/object/public/downloads/qnow.apk?download=qnow.apk" download data-i18n="cta_download">Download for Android</a>
-            <span class="fine" id="apk-size" data-i18n="dl_size">21 MB, for most phones made since 2017.</span>
+            <span class="fine" id="apk-size" data-i18n="dl_size">20 MB, for most phones made since 2017.</span>
           </div>
           <p class="fine"><a href="https://drkjmzbsvfnmwbwrddmk.supabase.co/storage/v1/object/public/downloads/qnow-armv7.apk?download=qnow-armv7.apk" download data-i18n="dl_old">Older phone? Get the 32-bit version</a></p>
         </div>
         <div class="dl-stub">
-          <img class="qr" src="/assets/qr.svg" width="132" height="132" alt="QR code to open this page on your phone" data-i18n-alt="alt_qr">
+          <img class="qr" src="/assets/qr.svg?v=2" width="132" height="132" alt="QR code to open this page on your phone" data-i18n-alt="alt_qr">
           <p class="fine" data-i18n="dl_qr">On a computer? Scan this with your phone.</p>
         </div>
       </div>
@@ -207,6 +207,6 @@
     </p>
   </footer>
 
-  <script src="/app.js" defer></script>
+  <script src="/app.js?v=2" defer></script>
 </body>
 </html>
