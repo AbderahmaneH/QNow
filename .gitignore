@@ -43,3 +43,26 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# QNow
+node_modules/
+env/*
+!env/qnow.env.example
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+supabase/functions/**/.env
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+test/failures/
+*.jks
+key.properties
+# Leftovers from other branches (desktop/web platforms, the Rendeza web app)
+/linux/
+/macos/
+/windows/
+/web/
+/booking-web/
+
+.firebase/
+firebase-debug.log

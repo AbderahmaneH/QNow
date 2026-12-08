@@ -1,0 +1,4 @@
+tags:
+  # Screen renders compared with test/goldens (re-render with --update-goldens).
+  screens:
+    timeout: 2x

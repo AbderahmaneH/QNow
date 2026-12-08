@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QNow: skip the line, keep your place</title>
+  <meta name="description" content="QNow puts the queue of your pharmacy, post office or barber on your phone. Join from anywhere, watch your place move, get a notification when it's your turn.">
+  <meta name="theme-color" content="#EEF2F1">
+  <meta property="og:title" content="QNow: skip the line, keep your place">
+  <meta property="og:description" content="Virtual queues for businesses and their customers, in English, French and Arabic.">
+  <meta property="og:image" content="/assets/shots/customer_joined.webp">
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="preload" href="/assets/fonts/Fraunces-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/Geist-400.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="bar">
+    <a class="brand" href="#top" aria-label="QNow home">
+      <img src="/assets/logo.png" alt="" width="36" height="36">
+      <span class="brand-word">Q<em>Now.</em></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="#visit" data-i18n="nav_how">How it works</a>
+      <a href="#business" data-i18n="nav_business">For businesses</a>
+      <a href="#download" data-i18n="nav_download">Download</a>
+    </nav>
+    <div class="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="fr" lang="fr">FR</button>
+      <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="ar" lang="ar">ع</button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero: the ticket counts down while the line moves -->
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <h1 data-i18n="hero_title">Wait anywhere. We’ll tell you when it’s your turn.</h1>
+        <p class="lede" data-i18n="hero_lede">QNow puts the line at your pharmacy, post office or barber on your phone. Join from wherever you are, watch your place move, and get a notification when you’re next.</p>
+        <div class="cta-row">
+          <a class="btn" href="https://drkjmzbsvfnmwbwrddmk.supabase.co/storage/v1/object/public/downloads/qnow.apk?download=qnow.apk" download data-i18n="cta_download">Download for Android</a>
+          <a class="btn-quiet" href="#visit" data-i18n="cta_how">See how a visit goes</a>
+        </div>
+        <p class="fine" data-i18n="hero_fine">Free. Android 7 and newer. English, French and Arabic.</p>
+      </div>
+
+      <div class="stage" aria-hidden="true">
+        <div class="board">
+          <span class="board-label" data-i18n="board_label">Now serving</span>
+          <span class="board-num" id="board">11</span>
+        </div>
+
+        <article class="ticket" id="ticket">
+          <div class="ticket-head">
+            <div>
+              <p class="ticket-place">Pharmacie El Amel</p>
+              <p class="ticket-sub" data-i18n="ticket_sub">Counter queue, Bab Ezzouar</p>
+            </div>
+            <span class="pill" id="pill" data-i18n="pill_active">Active</span>
+          </div>
+          <div class="ticket-body">
+            <p class="ticket-num"><span class="hash">#</span><span id="pos">4</span></p>
+            <p class="ticket-ahead" id="ahead">3 people ahead</p>
+          </div>
+          <div class="progress"><span id="bar"></span></div>
+          <div class="ticket-stub">
+            <span data-i18n="stub_joined">Joined at 09:41</span>
+            <span class="stub-code">QN-0415</span>
+          </div>
+        </article>
+
+        <div class="line" id="line">
+          <span class="person"></span><span class="person"></span><span class="person"></span>
+          <span class="person you"></span><span class="person"></span><span class="person"></span>
+        </div>
+
+        <div class="toast" id="toast">
+          <img src="/assets/logo.png" alt="" width="28" height="28">
+          <div>
+            <p class="toast-title" data-i18n="toast_title">It’s your turn!</p>
+            <p class="toast-body" data-i18n="toast_body">Pharmacie El Amel is ready for you.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- A visit, step by step; the phone follows the steps as you scroll -->
+    <section class="visit" id="visit">
+      <h2 data-i18n="visit_title">A visit with QNow</h2>
+      <div class="visit-grid">
+        <div class="phone-sticky">
+          <figure class="phone">
+            <img id="visit-shot" src="/assets/shots/customer_available.webp" width="300" height="649"
+                 alt="QNow map of nearby queues" data-i18n-alt="alt_available">
+            <div class="phone-toast" aria-hidden="true">
+              <img src="/assets/logo.png" alt="">
+              <p><b data-i18n="toast_title">It’s your turn!</b><span data-i18n="toast_body2">Barber Shop is ready for you.</span></p>
+            </div>
+          </figure>
+        </div>
+        <ol class="steps">
+          <li class="step is-on" data-shot="customer_available">
+            <h3 data-i18n="s1_title">Find a queue nearby</h3>
+            <p data-i18n="s1_body">The map shows the places around you that run their line on QNow, with how many people are waiting at each one.</p>
+          </li>
+          <li class="step" data-shot="customer_joined">
+            <h3 data-i18n="s2_title">Join it from where you are</h3>
+            <p data-i18n="s2_body">One tap gives you a place in line. Your ticket shows your number, how many people are ahead and roughly how long it will take.</p>
+          </li>
+          <li class="step" data-shot="customer_joined">
+            <h3 data-i18n="s3_title">Wait wherever you like</h3>
+            <p data-i18n="s3_body">Finish your coffee, run another errand. Your place moves on its own as people are served, live.</p>
+          </li>
+          <li class="step" data-shot="customer_joined" data-notify>
+            <h3 data-i18n="s4_title">Get called</h3>
+            <p data-i18n="s4_body">When two people are left ahead of you, QNow tells you to head over. When the counter is ready, it tells you it’s your turn.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Businesses -->
+    <section class="business" id="business">
+      <div class="business-copy">
+        <h2 data-i18n="biz_title">For the people behind the counter</h2>
+        <p class="lede" data-i18n="biz_lede">Open a queue for each counter or service. Your waiting list updates by itself as people join from their phones.</p>
+        <dl class="facts">
+          <div>
+            <dt data-i18n="f1_t">Call and serve</dt>
+            <dd data-i18n="f1_d">Call the next person to the counter, mark them served, and the whole line moves up.</dd>
+          </div>
+          <div>
+            <dt data-i18n="f2_t">People without the app</dt>
+            <dd data-i18n="f2_d">Add someone who walked in. They take a place in the same line as everyone else.</dd>
+          </div>
+          <div>
+            <dt data-i18n="f3_t">Real waiting times</dt>
+            <dd data-i18n="f3_d">QNow measures your pace and shows the average wait of the day, so customers get honest estimates.</dd>
+          </div>
+          <div>
+            <dt data-i18n="f4_t">Closing time</dt>
+            <dd data-i18n="f4_d">Pause new arrivals, or close the queue and let everyone still waiting know.</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="business-phones">
+        <figure class="phone phone-back">
+          <img src="/assets/shots/business_home.webp" width="300" height="649" loading="lazy"
+               alt="Your queues, with people waiting and the average wait" data-i18n-alt="alt_biz_home">
+        </figure>
+        <figure class="phone phone-front">
+          <img src="/assets/shots/business_queue.webp" width="300" height="649" loading="lazy"
+               alt="A live waiting list with Serve and Next buttons" data-i18n-alt="alt_biz_queue">
+        </figure>
+      </div>
+    </section>
+
+    <!-- Three languages, set as type -->
+    <section class="tongues" aria-labelledby="tongues-title">
+      <h2 id="tongues-title" class="tongues-title" data-i18n="lang_title">In the language you speak at the counter</h2>
+      <p class="tongue" lang="fr">Évitez la file, gardez votre place.</p>
+      <p class="tongue" lang="en">Skip the line, keep your place.</p>
+      <p class="tongue tongue-ar" lang="ar" dir="rtl">تجاوز الطابور، واحتفظ بمكانك.</p>
+    </section>
+
+    <!-- Live numbers from the database (hidden if unavailable) -->
+    <section class="live" id="live" hidden>
+      <p class="live-line">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span id="live-text"></span>
+      </p>
+    </section>
+
+    <!-- Download -->
+    <section class="download" id="download">
+      <div class="download-ticket">
+        <div class="dl-main">
+          <h2 data-i18n="dl_title">Get QNow for Android</h2>
+          <p class="lede" data-i18n="dl_lede">QNow isn’t on Google Play yet. Install it straight from here: it takes a minute.</p>
+          <div class="cta-row">
+            <a class="btn" href="https://drkjmzbsvfnmwbwrddmk.supabase.co/storage/v1/object/public/downloads/qnow.apk?download=qnow.apk" download data-i18n="cta_download">Download for Android</a>
+            <span class="fine" id="apk-size" data-i18n="dl_size">21 MB, for most phones made since 2017.</span>
+          </div>
+          <p class="fine"><a href="https://drkjmzbsvfnmwbwrddmk.supabase.co/storage/v1/object/public/downloads/qnow-armv7.apk?download=qnow-armv7.apk" download data-i18n="dl_old">Older phone? Get the 32-bit version</a></p>
+        </div>
+        <div class="dl-stub">
+          <img class="qr" src="/assets/qr.svg" width="132" height="132" alt="QR code to open this page on your phone" data-i18n-alt="alt_qr">
+          <p class="fine" data-i18n="dl_qr">On a computer? Scan this with your phone.</p>
+        </div>
+      </div>
+      <ol class="install">
+        <li><strong data-i18n="i1_t">Download the file.</strong> <span data-i18n="i1_d">Tap the button above on your phone.</span></li>
+        <li><strong data-i18n="i2_t">Allow the install.</strong> <span data-i18n="i2_d">The first time, Android asks you to allow your browser to install apps. Allow it for this file.</span></li>
+        <li><strong data-i18n="i3_t">Open QNow.</strong> <span data-i18n="i3_d">Create an account as a customer or as a business, and allow notifications so we can call you.</span></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p data-i18n="foot_made">QNow started as an ENSIA student project by a team of four in Algiers, and was rebuilt as QNow 2.0.</p>
+    <p class="foot-links">
+      <a href="https://abderahmaneh.github.io/my-portfolio/work/qnow/" data-i18n="foot_case">Read the case study</a>
+      <a href="#download" data-i18n="nav_download">Download</a>
+    </p>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

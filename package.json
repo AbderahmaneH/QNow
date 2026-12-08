@@ -1,0 +1,19 @@
+{
+  "name": "qnow-tooling",
+  "private": true,
+  "description": "Database and Edge Function tooling for QNow. The app itself is Flutter (see pubspec.yaml).",
+  "type": "module",
+  "scripts": {
+    "db:test": "node tools/db-test/run.mjs . test",
+    "db:seed:check": "node tools/db-test/run.mjs . seed",
+    "db:schema": "node tools/build-schema.mjs",
+    "supabase": "supabase",
+    "db:push": "supabase db push",
+    "functions:deploy": "supabase functions deploy send-push --no-verify-jwt"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.8",
+    "@electric-sql/pglite-pgtap": "0.0.9",
+    "supabase": "2.120.0"
+  }
+}
